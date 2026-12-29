@@ -19,13 +19,15 @@
 2. Nothing merges without a person's approval, unless the project has opted in to automatic merging.
 3. Agents never post secrets.
 
+Git enforces the first. The other two are instructions in `backlog`, which a team can back up on GitHub with required approvals and push protection.
+
 ## Parts
 
 ```mermaid
 flowchart LR
   subgraph computer["Each person's computer"]
     setup["setup"]
-    backlog["backlog + guard.sh"]
+    backlog["backlog"]
     matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
@@ -50,7 +52,6 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 | --- | --- |
 | `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, preferences and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
-| `guard.sh` | Blocking merges, approvals and secrets while `backlog` is loaded |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs |
 | Trace store, if the team wants one | Agents' sessions, for taking over and looking back |
@@ -83,6 +84,7 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Its version is pinned to a commit | Its changes reach a team only after we have tried them |
 | Claims are git pushes | Neither tracker can give a ticket to exactly one agent |
 | People merge until a project opts in to automatic merging | Trust comes first. When a project opts in, GitHub merges once the required checks pass, so the agent never decides |
+| No script blocks merges or secrets | It would need a version for each agent tool, and would refuse merges people ask for. Nothing stops a secret pasted into a comment by mistake |
 | Tracing is opt-in, using OpenTelemetry | Any agent tool and any store can use it. We would start with [Phoenix](https://github.com/Arize-ai/phoenix) as the store and [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks) as the recorder, which kept the work of killed sessions in a trial |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
@@ -90,10 +92,10 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 ## Agreed, not built yet
 
 - **Tracing:** `setup` asks for the trace store, and `backlog` looks there when taking over a ticket.
-- **Automatic merging:** `setup` offers it, off by default, and `guard.sh` allows it only where a project has opted in.
+- **Automatic merging:** `setup` offers it, off by default.
 
 ## Open questions
 
-1. **Claude lock-in.** `guard.sh` runs only when Claude is the model, so with any other model the second and third safeguards are only instructions. Tracing has not been tried with another model either.
+1. **Other agent tools.** The skills and tracing have only been tried with Claude. Codex can install this plugin, but did not find `mattpocock-skills` through it.
 2. **Following `mattpocock-skills`.** Nothing moves the pin yet.
 3. **Sandboxes.** Agents run with the person's own access.

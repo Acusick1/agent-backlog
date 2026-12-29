@@ -1,6 +1,6 @@
 {
   "name": "agent-backlog",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Several people's agents working one ticket backlog, each on their own computer.",
   "author": {
     "name": "Acusick1"
