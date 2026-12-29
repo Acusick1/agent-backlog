@@ -4,6 +4,21 @@
 
 **Rule:** add only what the goal needs and nothing else provides. Steps for users count as a cost, like text and code.
 
+## Use cases
+
+1. **Set up:** a project is ready after one short set of questions.
+2. **Share a backlog:** people work from one backlog, each with their own computer and agent tool.
+3. **See what is happening:** anyone can ask what is going on and what needs them.
+4. **Ask a person:** an agent asks on the ticket, anyone answers, and work resumes.
+5. **Take over:** another agent picks up an abandoned ticket, seeing what was tried and, if tracing is on, the previous agent's session.
+6. **Finish:** a ticket ends as a reviewed pull request with passing checks. A person merges it, or it merges automatically if the project has opted in.
+
+## Safeguards
+
+1. Two agents never hold the same ticket.
+2. Nothing merges without a person's approval, unless the project has opted in to automatic merging.
+3. Agents never post secrets.
+
 ## Parts
 
 ```mermaid
@@ -14,16 +29,17 @@ flowchart LR
     matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
-    config["Project's docs/agents/"]
-    github["GitHub: branches, PRs, CI"]
+    github["GitHub: code, PRs, CI"]
     tracker["Linear or GitHub Issues"]
+    traces["Trace store (optional)"]
   end
-  setup -->|writes| config
+  setup -->|"writes docs/agents/"| github
   setup -->|has its setup run| matt
   backlog -->|builds with| matt
   backlog -->|"claims, pushes"| github
   backlog -->|"picks, asks"| tracker
   matt -->|creates tickets| tracker
+  backlog -.->|"records, reads"| traces
 ```
 
 `setup` and `backlog` are this plugin's two skills. They run in Claude Code, or in T3 Code with Claude, and `backlog` reads each project's `docs/agents/`. `mattpocock-skills` is a separate plugin that installs with this one.
@@ -37,7 +53,8 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 | `guard.sh` | Blocking merges, approvals and secrets while `backlog` is loaded |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs |
-| People | Answering, approving and merging |
+| Trace store, if the team wants one | Agents' sessions, for taking over and looking back |
+| People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
 
 ## A ticket's life
 
@@ -51,7 +68,7 @@ stateDiagram-v2
   Question --> Available: person replies
   Claimed --> Review: checks pass
   Review --> Available: back to draft
-  Review --> [*]: person merges
+  Review --> [*]: merged
 ```
 
 A ticket becomes available when it is labelled `ready-for-agent`. Any agent can claim an available ticket, so a different person's agent can pick up where another stopped. One sent back to draft waits until its last push is two hours old.
@@ -65,11 +82,18 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | A plugin that depends on `mattpocock-skills`, not a fork | We change none of its skills, so there is nothing to merge |
 | Its version is pinned to a commit | Its changes reach a team only after we have tried them |
 | Claims are git pushes | Neither tracker can give a ticket to exactly one agent |
-| People merge | Nothing should merge without someone approving it |
+| People merge until a project opts in to automatic merging | Trust comes first. When a project opts in, GitHub merges once the required checks pass, so the agent never decides |
+| Tracing is opt-in, using OpenTelemetry | Any agent tool and any store can use it. We would start with [Phoenix](https://github.com/Arize-ai/phoenix) as the store and [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks) as the recorder, which kept the work of killed sessions in a trial |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 
+## Agreed, not built yet
+
+- **Tracing:** `setup` asks for the trace store, and `backlog` looks there when taking over a ticket.
+- **Automatic merging:** `setup` offers it, off by default, and `guard.sh` allows it only where a project has opted in.
+
 ## Open questions
 
-1. **Following `mattpocock-skills`.** Nothing moves the pin yet.
-2. **Sandboxes.** Agents run with the person's own access.
+1. **Claude lock-in.** `guard.sh` runs only when Claude is the model, so with any other model the second and third safeguards are only instructions. Tracing has not been tried with another model either.
+2. **Following `mattpocock-skills`.** Nothing moves the pin yet.
+3. **Sandboxes.** Agents run with the person's own access.
