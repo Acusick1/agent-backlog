@@ -19,7 +19,7 @@ flowchart LR
     tracker["Linear or GitHub Issues"]
   end
   setup -->|writes| config
-  setup -->|uses templates| matt
+  setup -->|has its setup run| matt
   backlog -->|builds with| matt
   backlog -->|"claims, pushes"| github
   backlog -->|"picks, asks"| tracker
@@ -32,10 +32,10 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 
 | Part | Owns |
 | --- | --- |
-| `setup` | Preparing a project, including the Linear instructions |
+| `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, preferences and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `guard.sh` | Blocking merges, approvals and secrets while `backlog` is loaded |
-| `mattpocock-skills` | Planning, building, reviewing and writing pull requests |
+| `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs |
 | People | Answering, approving and merging |
 
@@ -67,10 +67,9 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Claims are git pushes | Neither tracker can give a ticket to exactly one agent |
 | People merge | Nothing should merge without someone approving it |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
-| Our own `setup`, not `mattpocock-skills`' | Only a person can start theirs, and it has no Linear support, so using it means extra steps for users |
+| `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 
 ## Open questions
 
-1. **Following `mattpocock-skills`.** Nothing moves the pin yet. Its templates come with the pin, but our `setup` repeats some of its setup steps, and those can fall behind.
-2. **Projects of every shape.** `setup` does not yet handle existing label names, several domains in one repo, or code outside GitHub.
-3. **Sandboxes.** Agents run with the person's own access.
+1. **Following `mattpocock-skills`.** Nothing moves the pin yet.
+2. **Sandboxes.** Agents run with the person's own access.

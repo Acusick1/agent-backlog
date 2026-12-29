@@ -14,7 +14,7 @@ claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 
 ## Each project, once
 
-Run `/agent-backlog:setup` in the project. It asks about your tracker and preferences, then opens one pull request. It works with Linear and GitHub Issues.
+Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-skills` setup too, then opens one pull request for both. It works with Linear and GitHub Issues, for code on GitHub.
 
 ## Every day
 
