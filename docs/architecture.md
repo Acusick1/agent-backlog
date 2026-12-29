@@ -28,6 +28,7 @@ flowchart LR
   subgraph computer["Each person's computer"]
     setup["setup"]
     backlog["backlog"]
+    trace["trace.sh"]
     matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
@@ -41,7 +42,8 @@ flowchart LR
   backlog -->|"claims, pushes"| github
   backlog -->|"picks, asks"| tracker
   matt -->|creates tickets| tracker
-  backlog -.->|"records, reads"| traces
+  backlog -.->|reads| traces
+  trace -.->|records| traces
 ```
 
 `setup` and `backlog` are this plugin's two skills. They run in Claude Code, or in T3 Code with Claude, and `backlog` reads each project's `docs/agents/`. `mattpocock-skills` is a separate plugin that installs with this one.
@@ -53,7 +55,8 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 | `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, preferences and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
-| `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs |
+| `trace.sh`, a hook | Passing each session to the recorder, in projects that record and for people who installed it |
+| `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, trace store |
 | Trace store, if the team wants one | Agents' sessions, for taking over and looking back |
 | People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
 
@@ -85,17 +88,12 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Claims are git pushes | Neither tracker can give a ticket to exactly one agent |
 | People merge until a project opts in to automatic merging | Trust comes first. When a project opts in, GitHub merges once the required checks pass, so the agent never decides |
 | No script blocks merges or secrets | It would need a version for each agent tool, and would refuse merges people ask for. Nothing stops a secret pasted into a comment by mistake |
-| Tracing is opt-in, using OpenTelemetry | Any agent tool and any store can use it. We would start with [Phoenix](https://github.com/Arize-ai/phoenix) as the store and [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks) as the recorder, which kept the work of killed sessions in a trial |
+| Tracing is opt-in, using OpenTelemetry | Any agent tool and any store can use it. We start with [Phoenix](https://github.com/Arize-ai/phoenix) as the store and [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks) as the recorder, which kept the work of killed sessions in a trial. The project turns it on, and each person opts in by installing the recorder |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 
-## Agreed, not built yet
-
-- **Tracing:** `setup` asks for the trace store, and `backlog` looks there when taking over a ticket.
-- **Automatic merging:** `setup` offers it, off by default.
-
 ## Open questions
 
-1. **Other agent tools.** The skills and tracing have only been tried with Claude. Codex can install this plugin, but did not find `mattpocock-skills` through it.
+1. **Other agent tools.** The skills have only been tried with Claude. Recording also works in Codex. Codex can install this plugin, but did not find `mattpocock-skills` through it.
 2. **Following `mattpocock-skills`.** Nothing moves the pin yet.
 3. **Sandboxes.** Agents run with the person's own access.
