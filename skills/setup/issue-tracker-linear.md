@@ -2,6 +2,8 @@
 
 Issues and specs live in Linear, team `<KEY>`. Use the Linear tools you have for every operation. Code, pull requests and CI are on GitHub.
 
+This repo's issues are the ones in the project `<PROJECT>`. Search only there, and create issues in it.
+
 ## Conventions
 
 - **Id**: `<KEY>-12`. `Closes <KEY>-12` in a pull request body links it to the issue and closes the issue on merge.
