@@ -7,35 +7,26 @@
 ## Parts
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph computer["Each person's computer"]
-    tool["Agent tool<br/>Claude Code, or T3 Code with Claude"]
-    subgraph ours["agent-backlog (this plugin)"]
-      setup["setup skill"]
-      backlog["backlog skill"]
-      guard["guard.sh"]
-    end
-    subgraph theirs["mattpocock-skills (dependency, pinned)"]
-      templates["setup templates"]
-      building["tdd, code-review, pr"]
-      planning["to-spec, to-tickets, triage, ..."]
-    end
+    setup["setup"]
+    backlog["backlog + guard.sh"]
+    matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
-    config["Project repo: docs/agents/"]
-    github["GitHub: agent/ branches, pull requests, CI"]
-    tracker["Tracker: Linear or GitHub Issues"]
+    config["Project's docs/agents/"]
+    github["GitHub: branches, PRs, CI"]
+    tracker["Linear or GitHub Issues"]
   end
-  tool --> setup & backlog & planning
-  setup -->|reads| templates
-  setup -->|"writes, by pull request"| config
-  backlog -->|reads| config
-  backlog -->|calls| building
-  backlog -->|"claims and pushes"| github
-  backlog -->|"picks, asks, labels"| tracker
-  planning -->|"create tickets"| tracker
-  guard -.->|checks each command| backlog
+  setup -->|writes| config
+  setup -->|uses templates| matt
+  backlog -->|builds with| matt
+  backlog -->|"claims, pushes"| github
+  backlog -->|"picks, asks"| tracker
+  matt -->|creates tickets| tracker
 ```
+
+`setup` and `backlog` are this plugin's two skills. They run in Claude Code, or in T3 Code with Claude, and `backlog` reads each project's `docs/agents/`. `mattpocock-skills` is a separate plugin that installs with this one.
 
 There is no server. Agents coordinate only through GitHub and the tracker.
 
@@ -52,16 +43,19 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> New: labelled ready-for-agent
-  New --> Claimed: agent pushes a claim
-  Claimed --> Question: agent asks, needs-info
-  Question --> Claimed: person replies, any agent claims
-  Claimed --> Quiet: no push for two hours
-  Quiet --> Claimed: any agent claims
-  Claimed --> Review: checks pass, pull request ready
-  Review --> Quiet: person turns it back into a draft
+  direction LR
+  [*] --> New
+  New --> Claimed: claim
+  Claimed --> Question: agent asks
+  Question --> Claimed: reply, claim
+  Claimed --> Quiet: 2h no push
+  Quiet --> Claimed: claim
+  Claimed --> Review: checks pass
+  Review --> Quiet: back to draft
   Review --> [*]: person merges
 ```
+
+A ticket is **new** once it is labelled `ready-for-agent`. Any agent can make any claim, so a different person's agent can take over a question or a quiet ticket.
 
 A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two competing pushes, so two agents cannot hold one ticket.
 
