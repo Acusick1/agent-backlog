@@ -44,18 +44,17 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> New
-  New --> Claimed: claim
+  [*] --> Available
+  Available --> Claimed: claim
+  Claimed --> Available: 2h no push
   Claimed --> Question: agent asks
-  Question --> Claimed: reply, claim
-  Claimed --> Quiet: 2h no push
-  Quiet --> Claimed: claim
+  Question --> Available: person replies
   Claimed --> Review: checks pass
-  Review --> Quiet: back to draft
+  Review --> Available: back to draft
   Review --> [*]: person merges
 ```
 
-A ticket is **new** once it is labelled `ready-for-agent`. Any agent can make any claim, so a different person's agent can take over a question or a quiet ticket.
+A ticket becomes available when it is labelled `ready-for-agent`. Any agent can claim an available ticket, so a different person's agent can pick up where another stopped. One sent back to draft waits until its last push is two hours old.
 
 A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two competing pushes, so two agents cannot hold one ticket.
 
