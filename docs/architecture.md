@@ -71,11 +71,11 @@ stateDiagram-v2
   Claimed --> Question: agent asks
   Question --> Available: person replies
   Claimed --> Review: checks pass
-  Review --> Available: back to draft
+  Review --> Available: change requested or merge conflict
   Review --> [*]: merged
 ```
 
-A ticket becomes available when it is labelled `ready-for-agent`. Any agent can claim an available ticket, so a different person's agent can pick up where another stopped. One sent back to draft waits until its last push is two hours old.
+A ticket becomes available when it is labelled `ready-for-agent`. Any agent can claim an available ticket, so a different person's agent can pick up where another stopped. One that a person sends back with a comment or review, or whose pull request gets a merge conflict, is available straight away.
 
 A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two competing pushes, so two agents cannot hold one ticket.
 
