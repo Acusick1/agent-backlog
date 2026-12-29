@@ -2,12 +2,6 @@
 
 Several people's agents work one ticket backlog, each on their own computer, in Claude Code or in T3 Code with Claude.
 
-## Each project, once
-
-1. Run `/setup-matt-pocock-skills`. For Linear, choose **Other** and point it at [`setup/issue-tracker-linear.md`](./setup/issue-tracker-linear.md). Create the triage labels in Linear, and connect Linear's GitHub integration.
-2. Protect the default branch on GitHub: require a pull request, your CI checks, and an approval from someone other than the last person to push.
-3. To be asked questions as options instead of text, add this line to the project's `CLAUDE.md`, or to `AGENTS.md` if it has no `CLAUDE.md`: "When grilling, ask through the question tool."
-
 ## Each person, once
 
 Install `gh`, `jq` and [Betterleaks](https://github.com/betterleaks/betterleaks), and sign in to GitHub and the tracker. Then install this plugin, which brings the skills it depends on:
@@ -15,6 +9,10 @@ Install `gh`, `jq` and [Betterleaks](https://github.com/betterleaks/betterleaks)
 ```bash
 claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 ```
+
+## Each project, once
+
+Run `/agent-backlog:setup` in the project. It asks about your tracker and preferences, then opens one pull request. It works with Linear and GitHub Issues.
 
 ## Every day
 
