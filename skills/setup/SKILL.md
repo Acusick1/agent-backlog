@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Set a repo up
 
-Write the repo's `docs/agents/` files, create the triage labels, and open one pull request. Tell the user that this covers both upstream's engineering skills and the shared backlog.
+Write the repo's `docs/agents/` files, create the triage labels, and open one pull request. Tell the user that this covers both the `mattpocock-skills` engineering skills and the shared backlog.
 
-**Upstream's templates** are in `../../../../mattpocock-skills/<newest version>/skills/engineering/setup-matt-pocock-skills/`, relative to this skill's directory.
+**The templates** come from the `mattpocock-skills` plugin, in `../../../../mattpocock-skills/<newest version>/skills/engineering/setup-matt-pocock-skills/`, relative to this skill's directory.
 
 ## 1. Look
 
@@ -27,8 +27,8 @@ Ask these one at a time, recommended answer first, with what you found as the re
 
 Work in a new worktree, on a new branch `agent-backlog-setup` from `origin/<default>`.
 
-- `docs/agents/issue-tracker.md`: for Linear, [issue-tracker-linear.md](./issue-tracker-linear.md) with its `<PLACEHOLDERS>` filled in, leaving out the project line when there is no project. For GitHub, upstream's `issue-tracker-github.md`.
-- `docs/agents/triage-labels.md` and `docs/agents/domain.md`: upstream's, unchanged.
+- `docs/agents/issue-tracker.md`: for Linear, [issue-tracker-linear.md](./issue-tracker-linear.md) with its `<PLACEHOLDERS>` filled in, leaving out the project line when there is no project. For GitHub, the `issue-tracker-github.md` template.
+- `docs/agents/triage-labels.md` and `docs/agents/domain.md`: the templates, unchanged.
 - An `## Agent skills` section linking the three files, with a one-line summary of each. Replace the section where it is now; otherwise add it to `CLAUDE.md`, or to `AGENTS.md` when the repo has no `CLAUDE.md`. If the user chose options, end it with "When grilling, ask through the question tool."
 - The leftovers the user agreed to remove.
 
