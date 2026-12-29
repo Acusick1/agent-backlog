@@ -2,6 +2,8 @@
 
 Several people's agents work one ticket backlog, each on their own computer, in Claude Code or in T3 Code with Claude.
 
+[How it fits together](docs/architecture.md)
+
 ## Each person, once
 
 Install `gh`, `jq` and [Betterleaks](https://github.com/betterleaks/betterleaks), and sign in to GitHub and the tracker. Then install this plugin, which brings the skills it depends on:
@@ -12,7 +14,7 @@ claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 
 ## Each project, once
 
-Run `/agent-backlog:setup` in the project. It asks about your tracker and preferences, then opens one pull request. It works with Linear and GitHub Issues.
+Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-skills` setup too, then opens one pull request for both. It works with Linear and GitHub Issues, for code on GitHub.
 
 ## Every day
 
