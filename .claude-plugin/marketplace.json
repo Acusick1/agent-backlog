@@ -1,0 +1,23 @@
+{
+  "name": "agent-backlog",
+  "owner": {
+    "name": "Acusick1"
+  },
+  "description": "A ticket backlog shared by several people's agents, with the skills it depends on.",
+  "plugins": [
+    {
+      "name": "agent-backlog",
+      "source": "./",
+      "description": "Several people's agents working one ticket backlog, each on their own computer."
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills",
+        "sha": "558baad362af1352fb24c7998d758ba15ed8d581"
+      },
+      "description": "Upstream skills, pinned."
+    }
+  ]
+}
