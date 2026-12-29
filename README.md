@@ -6,7 +6,7 @@ Several people's agents work one ticket backlog, each on their own computer, in 
 
 ## Each person, once
 
-Install `gh`, `jq` and [Betterleaks](https://github.com/betterleaks/betterleaks), and sign in to GitHub and the tracker. Then install this plugin, which brings the skills it depends on:
+Install `gh`, and sign in to GitHub and the tracker. Then install this plugin, which brings the skills it depends on:
 
 ```bash
 claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
