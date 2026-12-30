@@ -44,11 +44,14 @@ Then:
 
 ## 4. Finish
 
-Commit, push, and open the pull request, calling the Skill tool with `mattpocock-skills:pr` for its body. Give the user the link, and tell them which of these the project still needs:
+Commit, push, and open the pull request, calling the Skill tool with `mattpocock-skills:pr` for its body.
+
+For Linear, look that pull request up in Linear by its URL. When Linear has no record of it after a minute, Linear's GitHub integration does not cover this repo, so merging will not close tickets. Tell the user that first, and that someone who runs the Linear workspace can add the repo under **Settings > Integrations > GitHub**.
+
+Give the user the link, and tell them which of these the project still needs:
 
 - The default branch requires a pull request, passing CI and, unless merging is automatic, an approval from someone other than the last person to push.
 - For automatic merging, **Allow auto-merge** is on in the repo's settings. Without required checks, GitHub merges straight away.
 - For recording, each person who wants their sessions recorded runs `uv tool install opentelemetry-hooks`. If Phoenix needs a key, they set `OTEL_EXPORTER_OTLP_HEADERS="authorization=Bearer <key>"` to record and `PHOENIX_API_KEY` to read.
-- For Linear, its GitHub integration covers this repo, so merging a pull request closes its ticket.
 
 Once it is merged, label a ticket `ready-for-agent` and ask an agent to check the backlog.
