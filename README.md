@@ -12,6 +12,12 @@ Install `gh`, and sign in to GitHub and the tracker. Then install this plugin, w
 claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 ```
 
+To set preferences for yourself and not the team, add them to your personal `AGENTS.md` or `CLAUDE.md`. For example, to pick from options when an agent interviews you about a plan:
+
+```markdown
+When grilling, ask through the question tool.
+```
+
 ## Each project, once
 
 Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-skills` setup too, then opens one pull request for both. It works with Linear and GitHub Issues, for code on GitHub.

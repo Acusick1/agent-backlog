@@ -30,7 +30,6 @@ Ask what you still need, in one message, with a recommended answer for each:
 
 - For Linear: the team, and the project when the team's work covers more than this repo. Look both up first.
 - For Linear: any label the team already uses for the same job as one in `docs/agents/triage-labels.md`, under another name. Recommend keeping the team's name.
-- When an agent interviews you about a plan, should it offer options to pick from, or ask in text?
 - Should ready pull requests merge automatically once their checks pass? Recommend that people merge until they trust the results.
 - Should agents' sessions be recorded, so that another agent can see what an abandoned one was doing? If so, the address of the team's Phoenix. Say that this shares each person's prompts, commands and their output with everyone who can open it, with secrets masked as far as the recorder recognises them. Recommend it only when the team has a Phoenix everyone can reach.
 - Which of the leftovers you found, that track or claim issues another way, to remove. Leave this out when there are none.
@@ -38,7 +37,6 @@ Ask what you still need, in one message, with a recommended answer for each:
 Then:
 
 - For Linear, replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in, without the project line when there is no project. Correct the tracker's summary in the `## Agent skills` section, put the team's own label names in `docs/agents/triage-labels.md`, and create each label there that Linear lacks.
-- For options, end the `## Agent skills` section with "When grilling, ask through the question tool."
 - For automatic merging or recording, write `docs/agents/backlog.md` from [backlog.md](./backlog.md) with only the lines they chose, and the merge method the repo uses. For recording, also write `docs/agents/traces.json` from [traces.json](./traces.json). Name the Phoenix project after the repo.
 - Remove the leftovers the user chose.
 

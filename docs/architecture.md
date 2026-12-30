@@ -52,7 +52,7 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 
 | Part | Owns |
 | --- | --- |
-| `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, preferences and the pull request |
+| `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
 | `trace.sh`, a hook | Passing each session to the recorder, in projects that record and for people who installed it |
