@@ -5,9 +5,11 @@ The team's agent sessions, from every repo, are recorded in Phoenix at `<URL>`. 
 **Search** before you plan, investigate, or take over work. This lists what people asked and how agents answered, newest first, one message to a line:
 
 ```bash
+sessions=$(mktemp)
 PHOENIX_HOST=<URL> npx -y @arizeai/phoenix-cli span list --project agent-sessions --limit 1000 --format raw --no-progress \
   --name o11y.client.hook.UserPromptSubmit o11y.client.hook.Stop |
-  jq -r '.[] | [.start_time, .attributes["vcs.repository.name"], .attributes["session.id"], (.attributes["hook.prompt"] // .attributes["hook.last_assistant_message"])] | @json' > "$(mktemp -d)/sessions.txt"
+  jq -r '.[] | [.start_time, .attributes["vcs.repository.name"], .attributes["session.id"], (.attributes["hook.prompt"] // .attributes["hook.last_assistant_message"])] | @json' > "$sessions"
+echo "$sessions"
 ```
 
 Search that file for several words the topic might go by. `--since` and `--until` reach further back.
