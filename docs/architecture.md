@@ -28,13 +28,13 @@ flowchart LR
   subgraph computer["Each person's computer"]
     setup["setup"]
     backlog["backlog"]
-    recorder["Recorder (optional)"]
+    recorder["The team's recorder (optional)"]
     matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
     github["GitHub: code, PRs, CI"]
     tracker["Linear or GitHub Issues"]
-    sessions["Phoenix: past sessions (optional)"]
+    sessions["Past sessions (optional)"]
   end
   setup -->|"writes docs/agents/"| github
   setup -->|has its setup run| matt
@@ -56,9 +56,8 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 | `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
-| [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks), the recorder | Recording the sessions of each person who installs it, in any agent tool it supports |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, how to search past sessions |
-| [Phoenix](https://github.com/Arize-ai/phoenix), if the team runs one | Past sessions, from every repo |
+| A recording tool, if the team chooses one | Recording and storing the sessions people choose to share |
 | People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
 
 ## A ticket's life
@@ -91,7 +90,9 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | No script blocks merges or secrets | It would need a version for each agent tool, and would refuse merges people ask for. Nothing stops a secret pasted into a comment by mistake |
 | `setup` recommends searching past sessions, and explains what recording shares | In a small trial, agents planning around an idea that had been dropped and never written up found 6 of 6 key facts with recordings, and 2 of 6 without. Where a ticket or pull request already explained things, recordings made little difference |
 | What an agent relies on from a session goes into the ticket, spec or pull request | Those stay the record, so nobody needs the recording to follow a decision |
-| This plugin records nothing itself | The recorder has its own installer, for more agent tools than we could support |
+| Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
+| `setup` suggests agentsview to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. agentsview adds nothing to each command, keeps killed sessions and can leave folders out, but does not mask secrets |
+| This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 

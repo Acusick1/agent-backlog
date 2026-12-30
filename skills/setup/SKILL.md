@@ -31,14 +31,20 @@ Ask what you still need, in one message, with a recommended answer for each:
 - For Linear: the team, and the project when the team's work covers more than this repo. Look both up first.
 - For Linear: any label the team already uses for the same job as one in `docs/agents/triage-labels.md`, under another name. Recommend keeping the team's name.
 - Should ready pull requests merge automatically once their checks pass? Recommend that people merge until they trust the results.
-- Should agents search the team's past sessions? Recommend it: they hold what never reached a ticket, such as why an idea was dropped. It needs a [Phoenix](https://github.com/Arize-ai/phoenix) that everyone on the team can reach, so ask for its address. Say that it shares each person's prompts, commands and their output with everyone who can open it, and that secrets are masked only when the recorder recognises them.
+- Where does the team record its agents' sessions, so that other agents can search them? Recommend recording them: they hold what never reached a ticket, such as why an idea was dropped. Suggest agentsview only if they have nothing yet:
+  - **[agentsview](https://agentsview.io/docs/)**: reads the sessions agent tools already save, and shares them through a Postgres database the team runs. People can leave folders out, but secrets are shared unmasked.
+  - **[Phoenix](https://arize.com/docs/phoenix)**: run by the team. It masks most secrets, but slows each command by a second or so.
+  - **[Langfuse](https://langfuse.com/docs)**: hosted or run by the team. It loses the last turn of a killed session, and secrets are shared unmasked.
+  - **Other**: any tool that holds the whole team's sessions and lets an agent search their prompts and replies.
+
+  Say that everyone who can open the tool sees the prompts, commands and output of each person who shares, from every project on their computer unless they leave some out. "No" is a fine answer. Otherwise ask who gives out access, and for the tool's address (not agentsview's, which holds a password). For Phoenix, also ask for the one Phoenix project that holds every repo's sessions.
 - Which of the leftovers you found, that track or claim issues another way, to remove. Leave this out when there are none.
 
 Then:
 
 - For Linear, replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in, without the project line when there is no project. Correct the tracker's summary in the `## Agent skills` section, put the team's own label names in `docs/agents/triage-labels.md`, and create each label there that Linear lacks.
 - For automatic merging, write `docs/agents/backlog.md` from [backlog.md](./backlog.md), with the merge method the repo uses.
-- For past sessions, write `docs/agents/past-sessions.md` from [past-sessions.md](./past-sessions.md), and add this to the `## Agent skills` section:
+- For past sessions, write `docs/agents/past-sessions.md` from [past-sessions.md](./past-sessions.md) followed by the chosen tool's part, its `<PLACEHOLDERS>` filled in: [agentsview](./past-sessions-agentsview.md), [Phoenix](./past-sessions-phoenix.md) or [Langfuse](./past-sessions-langfuse.md). Leave the lowercase ones, such as `<session id>`, for the reader. For another tool, write a part with the same headings: open the tool's docs and a real session first, and write only what they or the user confirm. Never write a key or a password in it. Then add this once, to the file that holds the `## Agent skills` section:
 
   ```markdown
   ### Past sessions
@@ -50,7 +56,9 @@ Then:
 
 ## 4. Finish
 
-Commit, push, and open the pull request, calling the Skill tool with `mattpocock-skills:pr` for its body.
+For past sessions, run the search in `docs/agents/past-sessions.md` once, and correct the file if a command is wrong.
+
+When nothing changed, say so and skip the pull request. Otherwise commit, push, and open it, calling the Skill tool with `mattpocock-skills:pr` for its body.
 
 For Linear, look that pull request up in Linear by its URL. When Linear has no record of it after a minute, Linear's GitHub integration does not cover this repo, so merging will not close tickets. Tell the user that first, and that someone who runs the Linear workspace can add the repo under **Settings > Integrations > GitHub**.
 
@@ -58,6 +66,6 @@ Give the user the link, and tell them which of these the project still needs:
 
 - The default branch requires a pull request, passing CI and, unless merging is automatic, an approval from someone other than the last person to push.
 - For automatic merging, **Allow auto-merge** is on in the repo's settings. Without required checks, GitHub merges straight away.
-- For past sessions, each person who agrees to share theirs follows [Record your sessions](https://github.com/Acusick1/agent-backlog#record-your-sessions).
+- For past sessions, the result of that search, or what stopped it. Each person then follows the file's last section to search, and to share their own sessions if they agree to.
 
 Once it is merged, label a ticket `ready-for-agent` and ask an agent to check the backlog.
