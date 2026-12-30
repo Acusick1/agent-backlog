@@ -31,13 +31,21 @@ Ask what you still need, in one message, with a recommended answer for each:
 - For Linear: the team, and the project when the team's work covers more than this repo. Look both up first.
 - For Linear: any label the team already uses for the same job as one in `docs/agents/triage-labels.md`, under another name. Recommend keeping the team's name.
 - Should ready pull requests merge automatically once their checks pass? Recommend that people merge until they trust the results.
-- Should agents' sessions be recorded, so that another agent can see what an abandoned one was doing? If so, the address of the team's Phoenix. Say that this shares each person's prompts, commands and their output with everyone who can open it, with secrets masked as far as the recorder recognises them. Recommend it only when the team has a Phoenix everyone can reach.
+- Should agents search the team's past sessions? Recommend it: they hold what never reached a ticket, such as why an idea was dropped. It needs a [Phoenix](https://github.com/Arize-ai/phoenix) that everyone on the team can reach, so ask for its address. Say that it shares each person's prompts, commands and their output with everyone who can open it, and that secrets are masked only when the recorder recognises them.
 - Which of the leftovers you found, that track or claim issues another way, to remove. Leave this out when there are none.
 
 Then:
 
 - For Linear, replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in, without the project line when there is no project. Correct the tracker's summary in the `## Agent skills` section, put the team's own label names in `docs/agents/triage-labels.md`, and create each label there that Linear lacks.
-- For automatic merging or recording, write `docs/agents/backlog.md` from [backlog.md](./backlog.md) with only the lines they chose, and the merge method the repo uses. For recording, also write `docs/agents/traces.json` from [traces.json](./traces.json). Name the Phoenix project after the repo.
+- For automatic merging, write `docs/agents/backlog.md` from [backlog.md](./backlog.md), with the merge method the repo uses.
+- For past sessions, write `docs/agents/past-sessions.md` from [past-sessions.md](./past-sessions.md), and add this to the `## Agent skills` section:
+
+  ```markdown
+  ### Past sessions
+
+  Before you plan, investigate, or take over work, search the team's past sessions as `docs/agents/past-sessions.md` describes, and tell the user what they say about it, even if that is nothing.
+  ```
+
 - Remove the leftovers the user chose.
 
 ## 4. Finish
@@ -50,6 +58,6 @@ Give the user the link, and tell them which of these the project still needs:
 
 - The default branch requires a pull request, passing CI and, unless merging is automatic, an approval from someone other than the last person to push.
 - For automatic merging, **Allow auto-merge** is on in the repo's settings. Without required checks, GitHub merges straight away.
-- For recording, each person who wants their sessions recorded runs `uv tool install opentelemetry-hooks`. If Phoenix needs a key, they set `OTEL_EXPORTER_OTLP_HEADERS="authorization=Bearer <key>"` to record and `PHOENIX_API_KEY` to read.
+- For past sessions, each person who agrees to share theirs follows [Record your sessions](https://github.com/Acusick1/agent-backlog#record-your-sessions).
 
 Once it is merged, label a ticket `ready-for-agent` and ask an agent to check the backlog.
