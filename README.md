@@ -12,7 +12,7 @@ Install `gh`, and sign in to GitHub and the tracker. Then install this plugin, w
 claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 ```
 
-To set preferences for yourself and not the team, write them in `~/.claude/CLAUDE.md`, which applies to every project you open. Claude reads `AGENTS.md` for a project's shared instructions, but not for personal ones. For example, to pick from options when an agent interviews you about a plan:
+To set preferences for yourself and not the team, add them to your personal `AGENTS.md` or `CLAUDE.md`. For example, to pick from options when an agent interviews you about a plan:
 
 ```markdown
 When grilling, ask through the question tool.
