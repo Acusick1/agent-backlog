@@ -30,10 +30,10 @@ curl -sS --fail-with-body -H "Authorization: Bearer $PHOENIX_API_KEY" -G <URL>/v
 Search the saved file for the ticket id. If no prompt names it, save the commands, and search them with `grep -wF '<branch>'`:
 
 ```bash
-commands=$(mktemp)
+ticket_commands=$(mktemp)
 curl -sS --fail-with-body -H "Authorization: Bearer $PHOENIX_API_KEY" -G <URL>/v1/projects/<PROJECT>/spans -d limit=1000 -d name=o11y.client.hook.PreToolUse |
-  jq -r '.data[] | [.start_time, .attributes["session.id"], .attributes["gen_ai.tool.call.arguments"]] | @json' > "$commands"
-wc -l "$commands"
+  jq -r '.data[] | [.start_time, .attributes["session.id"], .attributes["gen_ai.tool.call.arguments"]] | @json' > "$ticket_commands"
+wc -l "$ticket_commands"
 ```
 
 ## Search and record yours
