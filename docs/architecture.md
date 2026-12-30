@@ -10,7 +10,7 @@
 2. **Share a backlog:** people work from one backlog, each with their own computer and agent tool.
 3. **See what is happening:** anyone can ask what is going on and what needs them.
 4. **Ask a person:** an agent asks on the ticket, anyone answers, and work resumes.
-5. **Take over:** another agent picks up an abandoned ticket, seeing what was tried and, if tracing is on, the previous agent's session.
+5. **Take over:** another agent picks up an abandoned ticket, seeing what was tried and, if the team records sessions, the previous agent's session.
 6. **Finish:** a ticket ends as a reviewed pull request with passing checks. A person merges it, or it merges automatically if the project has opted in.
 
 ## Safeguards
@@ -28,13 +28,13 @@ flowchart LR
   subgraph computer["Each person's computer"]
     setup["setup"]
     backlog["backlog"]
-    trace["trace.sh"]
+    recorder["The team's recorder (optional)"]
     matt["mattpocock-skills"]
   end
   subgraph shared["Shared by the team"]
     github["GitHub: code, PRs, CI"]
     tracker["Linear or GitHub Issues"]
-    traces["Trace store (optional)"]
+    sessions["Past sessions (optional)"]
   end
   setup -->|"writes docs/agents/"| github
   setup -->|has its setup run| matt
@@ -42,8 +42,9 @@ flowchart LR
   backlog -->|"claims, pushes"| github
   backlog -->|"picks, asks"| tracker
   matt -->|creates tickets| tracker
-  backlog -.->|reads| traces
-  trace -.->|records| traces
+  backlog -.->|searches| sessions
+  matt -.->|searches| sessions
+  recorder -.->|records| sessions
 ```
 
 `setup` and `backlog` are this plugin's two skills. They run in Claude Code, or in T3 Code with Claude, and `backlog` reads each project's `docs/agents/`. `mattpocock-skills` is a separate plugin that installs with this one.
@@ -55,9 +56,8 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 | `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
-| `trace.sh`, a hook | Passing each session to the recorder, in projects that record and for people who installed it |
-| `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, trace store |
-| Trace store, if the team wants one | Agents' sessions, for taking over and looking back |
+| `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, how to search past sessions |
+| A recording tool, if the team chooses one | Recording and storing the sessions people choose to share |
 | People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
 
 ## A ticket's life
@@ -88,12 +88,16 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Claims are git pushes | Neither tracker can give a ticket to exactly one agent |
 | People merge until a project opts in to automatic merging | Trust comes first. When a project opts in, GitHub merges once the required checks pass, so the agent never decides |
 | No script blocks merges or secrets | It would need a version for each agent tool, and would refuse merges people ask for. Nothing stops a secret pasted into a comment by mistake |
-| Tracing is opt-in, using OpenTelemetry | Any agent tool and any store can use it. We start with [Phoenix](https://github.com/Arize-ai/phoenix) as the store and [opentelemetry-hooks](https://github.com/o11y-dev/opentelemetry-hooks) as the recorder, which kept the work of killed sessions in a trial. The project turns it on, and each person opts in by installing the recorder |
+| `setup` recommends searching past sessions, and explains what recording shares | In a small trial, agents planning around an idea that had been dropped and never written up found 6 of 6 key facts with recordings, and 2 of 6 without. Where a ticket or pull request already explained things, recordings made little difference |
+| What an agent relies on from a session goes into the ticket, spec or pull request | Those stay the record, so nobody needs the recording to follow a decision |
+| Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
+| `setup` suggests agentsview to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. agentsview adds nothing to each command, keeps killed sessions and can leave folders out, but does not mask secrets |
+| This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 
 ## Open questions
 
-1. **Other agent tools.** The skills have only been tried with Claude. Recording also works in Codex. Codex can install this plugin, but did not find `mattpocock-skills` through it.
+1. **Other agent tools.** The skills have only been tried with Claude. Codex can install this plugin, but did not find `mattpocock-skills` through it.
 2. **Following `mattpocock-skills`.** Nothing moves the pin yet.
 3. **Sandboxes.** Agents run with the person's own access.
