@@ -21,6 +21,7 @@ Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-sk
 - Label tickets `ready-for-agent`, or create them with `/to-tickets` or `/triage`.
 - Tell your agent "work ABC-12", "check the backlog" or "what's going on?".
 - Answer an agent's question by replying on its ticket.
+- To pick from options when an agent interviews you about a plan, add "When grilling, ask through the question tool." to your own instructions, such as `~/.claude/CLAUDE.md`. The rest of the team is not affected.
 - Review and merge ready pull requests, unless the project merges them automatically. To send one back, comment on it or review it.
 - To take a ticket away from the agents, remove its `ready-for-agent` label.
 
