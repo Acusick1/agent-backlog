@@ -93,6 +93,8 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
 | `setup` suggests agentsview to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. agentsview adds nothing to each command, keeps killed sessions and can leave folders out, but does not mask secrets |
 | This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
+| Each ticket has one progress comment, edited as work goes on | People follow the work where they already look. Questions are new comments, because edits notify nobody |
+| Only a person puts `ready-for-agent` back after removing it | Removing it is how people take control back |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
 | `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
 
