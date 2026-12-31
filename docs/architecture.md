@@ -102,6 +102,7 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
 | A command starts agents, not a scheduled prompt | A scheduled check costs money when there is nothing to do, and leaves replies waiting |
 | The command lives in this repo, with its own install | It repeats the `backlog` skill's rules for what is available, so one pull request can change and test both. A plugin cannot add a command to people's terminals |
+| A reply is left for two hours to the computer that made the last claim | That one has the session. Otherwise every computer running the command wakes an agent, and one without the conversation can win. Git's own log of pushes shows who claimed, so nothing extra is stored |
 | Stopping the command leaves its agents working | Agents finish what they claimed. Each agent tool already has its own way to stop one |
 | Up to 3 agents at once, unless a person changes it | It limits cost and overlapping pull requests, while leaving room for replies |
 | Each ticket has one progress comment, edited as work goes on | People follow the work where they already look. Questions are new comments, because edits notify nobody |

@@ -80,8 +80,8 @@ CASES = {
     "a pull request closes it on Linear": (ticket(id="OPT-12"), [pr(head="f", body="closes OPT-12")], None, None),
     "question waiting": (ticket(["asked"], [ASKED]), [], NOW - 60, None),
     "answered": (ticket(["asked"], [ASKED, REPLIED]), [], NOW - 60, "answered"),
-    "answered, just now, someone else's": (ticket(["asked"], [ASKED, REPLIED], ["x"]), [], NOW - 60, None),
-    "answered, hours ago, someone else's": (
+    "answered just now, claimed elsewhere": (ticket(["asked"], [ASKED, REPLIED], ["x"]), [], NOW - 60, None),
+    "answered hours ago, claimed elsewhere": (
         ticket(["asked"], [(NOW - 4 * HOUR, True), (NOW - 3 * HOUR, False)], ["x"]),
         [],
         NOW - 5 * HOUR,
@@ -104,7 +104,7 @@ CASES = {
     "approved with a request": (ticket(), [pr(review=("APPROVED", "but rename x"))], NOW - 60, "returned"),
     "changes requested": (ticket(), [pr(review=("CHANGES_REQUESTED", ""))], NOW - 60, "returned"),
     "merge conflict": (ticket(), [pr(merge="CONFLICTING")], NOW - 60, "returned"),
-    "merge conflict, someone else's": (ticket(who=["x"]), [pr(merge="CONFLICTING")], NOW - 9 * HOUR, None),
+    "merge conflict, claimed elsewhere": (ticket(who=["x"]), [pr(merge="CONFLICTING")], NOW - 9 * HOUR, None),
     "merge state unknown": (ticket(), [pr(merge="UNKNOWN")], NOW - 60, None),
     "a fork uses its branch name": (ticket(), [pr(person=NOW - 10, fork=True)], None, "new"),
     "pull request opened since the fetch": (ticket(), [pr()], None, None),
@@ -115,8 +115,9 @@ CASES = {
 
 @pytest.mark.parametrize("case", CASES.values(), ids=CASES.keys())
 def test_which_tickets_are_available(case, monkeypatch):
-    monkeypatch.setattr(ab, "run", lambda *command: "[]")
     given, prs, pushed, expected = case
+    monkeypatch.setattr(ab, "run", lambda *command: "[]")
+    monkeypatch.setattr(ab, "claimed_here", lambda id, branch: "x" not in given["assignees"])  # x: another computer
     branches = {f"agent/{given['id']}": pushed} if pushed else {}
     found = ab.available(given, "me", prs, branches, "ready", "asked", NOW, {})
     assert (found and found[0]) == expected
@@ -127,7 +128,8 @@ def test_a_ticket_left_open_after_its_pull_request_merged_is_not_quiet(monkeypat
     assert ab.available(ticket(), "me", [], {"agent/12": NOW - 3 * HOUR}, "ready", "asked", NOW, {}) is None
 
 
-def test_a_conflict_is_the_same_one_until_the_pull_request_can_merge():
+def test_a_conflict_is_the_same_one_until_the_pull_request_can_merge(monkeypatch):
+    monkeypatch.setattr(ab, "claimed_here", lambda id, branch: True)
     seen = {}
 
     def found(merge, at):
@@ -138,6 +140,37 @@ def test_a_conflict_is_the_same_one_until_the_pull_request_can_merge():
     assert found("CONFLICTING", NOW + 120) == first
     assert found("MERGEABLE", NOW + 180) is None
     assert found("CONFLICTING", NOW + 240) != first
+
+
+def test_only_the_copy_that_pushed_the_newest_claim_has_claimed_it(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+
+    def git(copy, *command):
+        monkeypatch.chdir(tmp_path / copy)
+        return RUN("git", "-c", "user.name=t", "-c", "user.email=t@example.com", *command)
+
+    def claimed():
+        found = []
+        for copy in ("one", "two"):
+            git(copy, "fetch", "origin")
+            found.append(ab.claimed_here("OPT-1", "agent/opt-1"))
+        return found
+
+    git("", "init", "--bare", "origin")
+    for copy in ("one", "two"):
+        git("", "clone", "origin", copy)
+    git("one", "commit", "--allow-empty", "-m", "Claim OPT-1", "-m", "some id")
+    git("one", "push", "origin", "HEAD:refs/heads/agent/opt-1")
+    assert claimed() == [True, False]
+
+    git("two", "switch", "--detach", "origin/agent/opt-1")  # a person's commit is not a claim
+    git("two", "commit", "--allow-empty", "-m", "Fix a typo")
+    git("two", "push", "origin", "HEAD:refs/heads/agent/opt-1")
+    assert claimed() == [True, False]
+
+    git("two", "commit", "--allow-empty", "-m", "Claim OPT-1", "-m", "another id")
+    git("two", "push", "origin", "HEAD:refs/heads/agent/opt-1")
+    assert claimed() == [False, True]
 
 
 def test_only_a_comment_that_starts_with_the_line_is_an_agents():
@@ -263,6 +296,7 @@ def world(monkeypatch):
 
     world = World()
     monkeypatch.setattr(ab, "run", world.run)
+    monkeypatch.setattr(ab, "claimed_here", lambda id, branch: True)
     monkeypatch.setattr(ab.time, "time", lambda: world.now)
     monkeypatch.setattr(ab.urllib.request, "urlopen", world.urlopen)
     return world

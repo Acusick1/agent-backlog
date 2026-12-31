@@ -51,6 +51,6 @@ It starts an agent on each ready ticket that is unassigned or yours, and lists w
 - **Claude Code**: run `claude` in the folder once first, to trust it.
 - **Linear**: it asks once for your own Linear API key, and saves it in your computer's password store. Where there is none, set `LINEAR_API_KEY`. The key is not passed on to the agents.
 - **Permissions**: agents run in auto mode in Claude Code, and in the project's own mode in T3 Code. The list shows when one is waiting for you.
-- **Several people**: each runs their own. A ticket someone else's agent worked on is left to their computer for two hours first.
+- **Several people or computers**: each runs their own. A reply on a ticket another computer worked on is left to that computer for two hours first.
 
 Keep the computer awake. Ctrl-C stops the command, and leaves the agents working.

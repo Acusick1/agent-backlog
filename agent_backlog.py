@@ -136,6 +136,13 @@ def linear(key, team, project, labels):
     return data["viewer"]["id"], tickets
 
 
+def claimed_here(id, branch):
+    """Whether this copy of the repo pushed the newest claim. Git logs its own pushes apart from what it fetched."""
+    ref = f"refs/remotes/origin/{branch}"
+    claim = run("git", "log", "-1", "--format=%H", "-i", "-E", f"--grep=^Claim #?{id}$", ref)
+    return f"{claim} update by push" in run("git", "reflog", "show", "--format=%H %gs", ref).splitlines()
+
+
 def available(ticket, me, prs, pushed, ready, asked, now, conflicts):
     """The backlog skill's rules: (kind, time of what made it available), or None.
 
@@ -147,8 +154,6 @@ def available(ticket, me, prs, pushed, ready, asked, now, conflicts):
         return None
     if ticket["blocked"] or ticket["parent"] or re.search(r"^#+ *User Stories", ticket["body"], re.M | re.I):
         return None
-    # Someone else's ticket is left for their own computer to pick up first.
-    others = bool(ticket["assignees"]) and me not in ticket["assignees"]
 
     posts = ticket["posts"] + (list(github_posts(pr["comments"]["nodes"] + pr["reviews"]["nodes"])) if pr else [])
     reply = max((at for at, agent in posts if not agent), default=0)
@@ -170,12 +175,13 @@ def available(ticket, me, prs, pushed, ready, asked, now, conflicts):
     elif last_push:
         if now - last_push > QUIET and run("gh", "pr", "list", "--head", branch, "--state", "merged", "--json", "number") == "[]":
             return "quiet", last_push
-    elif not others:
+    elif not ticket["assignees"] or me in ticket["assignees"]:
         id = re.escape(ticket["id"])
         closes = re.compile(rf"\b(close[sd]?|fix(es|ed)?|resolve[sd]?):?\s+({'' if '-' in ticket['id'] else '#'}{id}|https?://\S+/{id})\b", re.I)
         if not any(closes.search(p["body"]) for p in prs):
             return "new", when(ticket["created"])
-    return found if found and (not others or now - found[1] > QUIET) else None
+    # What another computer worked on is left for that one to pick up first, since it has the session.
+    return found if found and (now - found[1] > QUIET or claimed_here(ticket["id"], branch)) else None
 
 
 # Starting sessions: a tool can start one, wake one, and list {name: (id, state, how to open it)}.
