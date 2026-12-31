@@ -27,22 +27,28 @@ Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-sk
 - Label tickets `ready-for-agent`, or create them with `/to-tickets` or `/triage`.
 - Tell your agent "work ABC-12", "check the backlog" or "what's going on?".
 - Follow an agent's progress in its comment on the ticket, and answer its questions by replying there.
-- Review and merge ready pull requests, unless the project merges them automatically. To send one back, comment on it or review it. An agent acts on that at its next backlog check, or, if the script below is running, as soon as it is free.
+- Review and merge ready pull requests, unless the project merges them automatically. To send one back, comment on it or review it. An agent acts on that at its next backlog check, or, if `agent-backlog watch` is running, as soon as it is free.
 - To take a ticket back from the agents, remove its `ready-for-agent` label. An agent working on it stops before its next push. Put the label back to return it: agents pick it up two hours after the last push.
 
 ## Let agents pick up tickets themselves
 
-Run this in the project's folder, and leave it running:
+Install the command once, with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-python3 ~/.claude/plugins/marketplaces/agent-backlog/watch.py
+uv tool install git+https://github.com/Acusick1/agent-backlog
+```
+
+Then run this in the project's folder, and leave it running:
+
+```bash
+agent-backlog watch
 ```
 
 It starts an agent on each ready ticket, one at a time, and prints the ticket and how to open the agent's session. When someone replies to a question, or comments on a pull request, it wakes the agent that did the work. It checks once a minute, and uses no model until there is something to do. A reply waits until the ticket it is working on is finished.
 
 - **T3 Code**: add the folder as a project, then add `--t3` to the command.
-- **Linear**: it needs your own Linear API key, and tells you how to save it. The script does not pass it on to the agents.
-- **Permissions**: agents run in auto mode in Claude Code, and in the project's own mode in T3 Code. The script tells you when one is waiting for you.
+- **Linear**: it needs your own Linear API key, and tells you how to save it. It is not passed on to the agents.
+- **Permissions**: agents run in auto mode in Claude Code, and in the project's own mode in T3 Code. The command tells you when one is waiting for you.
 - **Several people**: each runs their own. A ticket someone else's agent worked on is left to their computer for two hours first.
 
-Keep the computer awake. Ctrl-C stops the script, and leaves the agents working.
+Keep the computer awake. Ctrl-C stops the command, and leaves the agents working. `uv tool upgrade agent-backlog` updates it.

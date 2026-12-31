@@ -1,11 +1,5 @@
-#!/usr/bin/env python3
-"""Start agents on this project's tickets, and wake them when someone replies.
+"""The agent-backlog command."""
 
-Run it in the project's folder and leave it running. It checks once a minute, without
-using a model. Ctrl-C stops it, and leaves the agents it started working.
-"""
-
-import argparse
 import json
 import os
 import re
@@ -14,6 +8,11 @@ import sys
 import time
 import urllib.request
 from datetime import datetime
+from typing import Annotated
+
+import typer
+
+app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 AT_ONCE = 1
 EVERY = 60
@@ -47,7 +46,7 @@ def run(*command):
 
 
 def when(text):
-    return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+    return datetime.fromisoformat(text).timestamp()
 
 
 def by_agent(body):
@@ -214,12 +213,27 @@ def linear_key():
         return None
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--t3", action="store_true", help="start the agents in T3 Code instead of Claude Code")
-    tool = T3() if parser.parse_args().t3 else Claude()
-    key = linear_key()
+@app.callback()
+def cli():
+    """Share one ticket backlog between several people's agents."""
 
+
+@app.command()
+def watch(t3: Annotated[bool, typer.Option("--t3", help="Start the agents in T3 Code instead of Claude Code.")] = False):
+    """Start agents on this project's tickets, and wake them when someone replies.
+
+    Run it in the project's folder and leave it running. It checks once a minute, without
+    using a model. Ctrl-C stops it, and leaves the agents it started working.
+    """
+    try:
+        watch_project(T3() if t3 else Claude(), linear_key())
+    except KeyboardInterrupt:
+        print()
+    except (RuntimeError, OSError) as error:
+        sys.exit(str(error))
+
+
+def watch_project(tool, key):
     os.chdir(run("git", "rev-parse", "--show-toplevel"))
     repo = json.loads(run("gh", "repo", "view", "--json", "owner,name,defaultBranchRef"))
     owner, name, default = repo["owner"]["login"], repo["name"], repo["defaultBranchRef"]["name"]
@@ -313,12 +327,3 @@ def main():
         except Exception as error:  # its text could hold the key
             say(f"Trying again in a minute. {type(error).__name__}")
         time.sleep(EVERY)
-
-
-if __name__ == "__main__":
-    try:
-        main()
-    except KeyboardInterrupt:
-        print()
-    except (RuntimeError, OSError) as error:
-        sys.exit(str(error))
