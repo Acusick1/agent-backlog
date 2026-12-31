@@ -116,3 +116,4 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 1. **Other agent tools.** The skills have only been tried with Claude. Codex can install this plugin, but did not find `mattpocock-skills` through it.
 2. **Following `mattpocock-skills`.** Nothing moves the pin yet.
 3. **Sandboxes.** Agents run with the person's own access.
+4. **Separate computers and people.** Two copies on one computer shared a backlog correctly. Two computers, two people's accounts, and waking after a computer sleeps have not been tried.
