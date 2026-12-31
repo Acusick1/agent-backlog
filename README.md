@@ -47,7 +47,7 @@ agent-backlog
 It starts an agent on each ready ticket that is unassigned or yours, and lists what they are doing and how to open each one. When someone replies to a question, or comments on a pull request, it wakes the agent that did the work. It checks once a minute, and uses no model until there is something to do.
 
 - **How many**: up to 3 agents work at once. Change that with `--max 5`.
-- **T3 Code**: add the folder as a project, then run `agent-backlog --t3`.
+- **T3 Code**: add the folder as a project and choose its default model, then run `agent-backlog --t3`.
 - **Claude Code**: run `claude` in the folder once first, to trust it.
 - **Linear**: it asks once for your own Linear API key, and saves it in your computer's password store. Where there is none, set `LINEAR_API_KEY`. The key is not passed on to the agents.
 - **Permissions**: agents run in auto mode in Claude Code, and in the project's own mode in T3 Code. The list shows when one is waiting for you.

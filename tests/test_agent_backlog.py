@@ -319,11 +319,12 @@ def test_a_failed_start_is_forgotten_once_someone_else_has_the_ticket(world):
     assert "did not start" not in world.minutes(watcher)
 
 
-def test_a_reply_wakes_the_session_that_asked(world):
+@pytest.mark.parametrize("state", ["waiting", None], ids=["Claude Code", "T3 Code"])
+def test_a_reply_wakes_the_session_that_asked(world, state):
     question = (f"{AI}\n\nwhich?", NOW - 100)
     world.issues = [issue(1, "asked", [question])]
     world.pushed = f"agent/opt-1 {NOW - 200}"
-    world.agents.state = {"OPT-1 T1": "waiting"}
+    world.agents.state = {"OPT-1 T1": state}
     watcher = world.watcher()
     screen = world.minutes(watcher)
     assert "WAITING FOR YOU" in screen and "open OPT-1" in screen
@@ -357,6 +358,11 @@ def test_a_failed_check_is_shown_and_tried_again(world, reply):
     world.reply = None
     assert "Trying again" not in world.minutes(watcher)
     assert world.agents.calls == [("start", "OPT-1")]
+
+
+def test_names_a_command_that_is_missing():
+    with pytest.raises(RuntimeError, match="Cannot find the `no-such-tool` command"):
+        RUN("no-such-tool", "list")
 
 
 @pytest.fixture

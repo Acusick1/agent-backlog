@@ -44,7 +44,10 @@ LINEAR = """query($filter: IssueFilter!) { viewer { id } issues(first: 100, filt
 
 
 def run(*command):
-    done = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    except FileNotFoundError:
+        raise RuntimeError(f"Cannot find the `{command[0]}` command in this terminal.") from None
     if done.returncode:
         raise RuntimeError(f"{' '.join(command[:3])}: {(done.stderr or done.stdout).strip()}")
     return done.stdout.strip()
@@ -230,6 +233,7 @@ def linear_key(key):
     if key:
         return key if linear_accepts(key) else sys.exit("Linear did not accept the key in LINEAR_API_KEY.")
     try:
+        print("Reading your Linear API key. Your computer may ask you to allow it.")
         key = keyring.get_password("agent-backlog", "linear")
         if key and linear_accepts(key):
             return key
@@ -330,7 +334,13 @@ class Watcher:
         self.failed = {label: error for label, error in self.failed.items() if label in still_available}
         sessions = self.sessions()
         self.working = [(title, link) for title, _, state, link in sessions.values() if state == "working"]
-        self.waiting = [(s[0], s[3]) for label, s in sessions.items() if s[2] == "waiting" and label in open_tickets]
+        # T3 Code calls a session finished once it has asked its question on the ticket.
+        asked = {self.label(ticket) for ticket in tickets if labels[1] in ticket["labels"]} - still_available
+        self.waiting = [
+            (title, link)
+            for label, (title, _, state, link) in sessions.items()
+            if label in open_tickets and (state == "waiting" or (label in asked and state != "working"))
+        ]
         self.next = [self.label(ticket) for _, _, ticket, _ in found[free:]]
 
     def start(self, ticket, work, sessions):
