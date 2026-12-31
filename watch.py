@@ -31,11 +31,12 @@ GITHUB_ISSUES = """issues(states: OPEN, first: 100, labels: $labels) { nodes {
   blockedBy(first: 50) { nodes { state } }
   comments(last: 50) { nodes { body createdAt authorAssociation } } } }"""
 GITHUB = "query($owner: String!, $name: String!%s) { viewer { login } repository(owner: $owner, name: $name) { %s } }"
+# Linear lists the newest comments first, GitHub the oldest.
 LINEAR = """query($filter: IssueFilter!) { viewer { id } issues(first: 100, filter: $filter) { nodes {
   identifier title description createdAt assignee { id } labels { nodes { name } }
   children(first: 1) { nodes { id } }
   inverseRelations(first: 50) { nodes { type issue { state { type } } } }
-  comments(last: 50) { nodes { body createdAt user { id } } } } } }"""
+  comments(first: 50) { nodes { body createdAt user { id } } } } } }"""
 
 
 def run(*command):
@@ -228,8 +229,12 @@ def main():
     except RuntimeError:
         sys.exit("This project is not set up yet: run /agent-backlog:setup in it, and merge the pull request.")
     labels = [re.search(rf"^\| *`{role}` *\| *`([^`]+)`", docs[1], re.M).group(1) for role in ("ready-for-agent", "needs-info")]
-    team = re.search(r"live in Linear, team `([^`]+)`", docs[0])
-    project = re.search(r"in the project `([^`]+)`", docs[0])
+    scope = docs[0].split("\n## ")[0]
+    team = re.search(r"in Linear, team\W+([A-Z0-9]+)", scope)
+    project = re.search(r"in the project [`\"“*]+([^`\"”*]+)", scope)
+    # Never widen to the whole team by mistake: its other projects belong to other repos.
+    if "linear" in scope.lower() and (not team or ("project" in scope.lower() and not project)):
+        sys.exit("Cannot tell which Linear team and project to watch from docs/agents/issue-tracker.md.")
     if team and not key:
         sys.exit(
             "This project uses Linear, so this script needs your own Linear API key.\n"
@@ -275,7 +280,7 @@ def main():
             work = available(ticket, me, prs, pushed, *labels, time.time(), conflicts)
             # Once for each thing that happens, then again only if it is still there much later.
             before, again = handled.get(ticket["id"], (None, 0))
-            if work and (work != before or time.time() > again) and sessions.get(label(ticket), (None, None))[1] is None:
+            if work and (work != before or time.time() > again) and sessions.get(label(ticket), (None, None))[1] != "working":
                 found.append((ORDER.index(work[0]), when(ticket["created"]), ticket, work))
         for _, _, ticket, work in sorted(found, key=lambda f: f[:2])[: max(0, AT_ONCE - working)]:
             title = f"{label(ticket)} {ticket['title']}"
@@ -298,7 +303,8 @@ def main():
             said.discard(f"{title}\n       {work[0]}: {link}")
             say(f"{title}\n       {work[0]}: {link}")
 
-    print(f"Watching {owner}/{name}. Ctrl-C stops this, and leaves the agents working.", flush=True)
+    where = f"Linear team {team.group(1)}, {'project ' + project.group(1) if project else 'every project'}" if team else "GitHub Issues"
+    print(f"Watching {where}, for {owner}/{name}. Ctrl-C stops this, and leaves the agents working.", flush=True)
     while True:
         try:
             check()
