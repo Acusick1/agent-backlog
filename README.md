@@ -44,7 +44,7 @@ Then run it in the project's folder, and leave it open:
 agent-backlog
 ```
 
-It starts an agent on each ready ticket that is unassigned or yours, and lists what they are doing and how to open each one. When someone replies to a question, or comments on a pull request, it wakes the agent that did the work. It checks once a minute, and uses no model until there is something to do.
+It starts an agent on each ready ticket that is unassigned or yours, and lists what they are doing, how to open each one, and which pull requests are ready for review. When someone replies to a question, or comments on a pull request, it wakes the agent that did the work. It checks every 10 seconds, and uses no model until there is something to do.
 
 - **How many**: up to 3 agents work at once. Change that with `--max 5`.
 - **T3 Code**: add the folder as a project and choose its default model, then run `agent-backlog --t3`.

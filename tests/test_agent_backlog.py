@@ -51,6 +51,7 @@ def pr(draft=False, merge="MERGEABLE", person=None, agent=None, inline=None, rev
     if review:
         reviews.append(comment(review[1], NOW - 10) | {"state": review[0], "comments": {"nodes": []}})
     return {
+        "url": f"https://pr/{head}",
         "body": body,
         "isCrossRepository": fork,
         "isDraft": draft,
@@ -260,13 +261,14 @@ def world(monkeypatch):
     """A Linear project with a fake clock, tracker and agents."""
 
     class World:
-        now, issues, pushed, reply = NOW, [], "", None
+        now, issues, prs, pushed, reply, asked = NOW, [], [], "", None, []
         agents = Agents()
 
         def run(self, *command):
             assert KEY not in str(command) and KEY not in str(os.environ)
             if "graphql" in command:
-                return json.dumps({"data": {"viewer": {"login": "me"}, "repository": {"pullRequests": {"nodes": []}}}})
+                self.asked.append("everything" if "comments" in str(command) else "changes")
+                return json.dumps({"data": {"viewer": {"login": "me"}, "repository": {"pullRequests": {"nodes": self.prs}}}})
             if "for-each-ref" in command:
                 return self.pushed
             return "[]" if "list" in command else ""
@@ -295,6 +297,7 @@ def world(monkeypatch):
             return screens[-1]
 
     world = World()
+    world.asked = []
     monkeypatch.setattr(ab, "run", world.run)
     monkeypatch.setattr(ab, "claimed_here", lambda id, branch: True)
     monkeypatch.setattr(ab.time, "time", lambda: world.now)
@@ -307,7 +310,7 @@ def test_starts_up_to_the_maximum_then_the_next_when_one_finishes(world):
     watcher = world.watcher(most=2)
     screen = world.minutes(watcher, 5)
     assert world.agents.calls == [("start", "OPT-1"), ("start", "OPT-2")]
-    assert "WORKING 2 of 2" in screen and "NEXT  OPT-3, OPT-4" in screen
+    assert "WORKING 2 of 2 slots" in screen and "NEXT  OPT-3, OPT-4" in screen
 
     world.agents.state["OPT-1 T1"] = None
     world.minutes(watcher, 5)
@@ -367,6 +370,39 @@ def test_a_reply_wakes_the_session_that_asked(world, state):
     world.issues = [issue(1, "asked", [question, ("blue", NOW + 30)])]
     assert "WAITING FOR YOU" not in world.minutes(watcher)
     assert world.agents.calls == [("wake", "OPT-1")]
+
+
+def test_a_finished_pull_request_is_listed_until_it_merges(world):
+    world.issues = [issue(1), issue(2)]
+    watcher = world.watcher()
+    world.minutes(watcher)
+    world.pushed = f"agent/opt-1 {world.now}\nagent/opt-2 {world.now}"
+    world.prs = [pr(head="agent/opt-1"), pr(head="agent/opt-2", draft=True)]
+    assert "READY FOR REVIEW" not in world.minutes(watcher)
+
+    world.agents.all(None)
+    screen = world.minutes(watcher)
+    assert "READY FOR REVIEW" in screen and "https://pr/agent/opt-1" in screen
+    assert "agent/opt-2" not in screen
+
+    world.prs = [pr(head="agent/opt-1", person=world.now)]
+    screen = world.minutes(watcher)
+    assert world.agents.calls[2:] == [("wake", "OPT-1")] and "READY FOR REVIEW" not in screen
+
+    world.agents.all(None)
+    world.prs, world.issues = [], []
+    assert "OPT-1" not in world.minutes(watcher)
+
+
+def test_github_is_read_in_full_only_after_a_change_or_a_while(world):
+    watcher = world.watcher()
+    world.minutes(watcher, 4)
+    assert world.asked.count("everything") == 1 and world.asked.count("changes") == 4
+    world.prs = [pr()]
+    world.minutes(watcher)
+    assert world.asked.count("everything") == 2
+    world.minutes(watcher, 6)
+    assert world.asked.count("everything") == 3
 
 
 def test_a_finished_ticket_is_not_waiting_for_you(world):

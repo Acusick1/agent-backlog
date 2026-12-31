@@ -20,12 +20,13 @@ from rich.text import Text
 
 app = typer.Typer(add_completion=False)
 
-EVERY = 60
+EVERY = 10  # Linear allows 2,500 requests an hour, shared by all of a person's projects and computers
+READ_AGAIN = 5 * 60
 QUIET = 2 * 60 * 60  # the backlog skill's two hours
 ORDER = ["answered", "returned", "quiet", "new"]
 
 GITHUB_PRS = """pullRequests(states: OPEN, last: 100) { nodes {
-  body isDraft mergeable headRefName isCrossRepository
+  url body isDraft mergeable headRefName isCrossRepository
   comments(last: 50) { nodes { body createdAt authorAssociation } }
   reviews(last: 50) { nodes { state body createdAt: submittedAt authorAssociation
     comments(first: 1) { nodes { body } } } } } }"""
@@ -34,6 +35,9 @@ GITHUB_ISSUES = """issues(states: OPEN, first: 100, labels: $labels) { nodes {
   labels(first: 50) { nodes { name } } subIssuesSummary { total }
   blockedBy(first: 50) { nodes { state } }
   comments(last: 50) { nodes { body createdAt authorAssociation } } } }"""
+# Reading everything costs 52 of the 5,000 points an hour that a person's tools share. This costs 1.
+GITHUB_PRS_CHANGED = "pullRequests(states: OPEN, last: 100) { nodes { url updatedAt mergeable } }"
+GITHUB_ISSUES_CHANGED = "issues(states: OPEN, first: 100, labels: $labels) { nodes { number updatedAt } }"
 GITHUB = "query($owner: String!, $name: String!%s) { viewer { login } repository(owner: $owner, name: $name) { %s } }"
 # Linear lists the newest comments first, GitHub the oldest.
 LINEAR = """query($filter: IssueFilter!) { viewer { id } issues(first: 100, filter: $filter) { nodes {
@@ -75,11 +79,15 @@ def github_posts(nodes):
             yield when(node["createdAt"]), by_agent(body)
 
 
-def github(owner, name, labels=None):
-    fields = GITHUB_PRS + (GITHUB_ISSUES if labels else "")
+def ask_github(owner, name, labels, prs, issues):
+    fields = prs + (issues if labels else "")
     query = GITHUB % (", $labels: [String!]" if labels else "", fields)
     args = [a for label in labels or [] for a in ("-f", f"labels[]={label}")]
-    data = json.loads(run("gh", "api", "graphql", "-f", f"query={query}", "-f", f"owner={owner}", "-f", f"name={name}", *args))["data"]
+    return json.loads(run("gh", "api", "graphql", "-f", f"query={query}", "-f", f"owner={owner}", "-f", f"name={name}", *args))["data"]
+
+
+def github(owner, name, labels=None):
+    data = ask_github(owner, name, labels, GITHUB_PRS, GITHUB_ISSUES)
     tickets = [
         {
             "id": str(i["number"]),
@@ -239,7 +247,7 @@ def linear_key(key):
     if key:
         return key if linear_accepts(key) else sys.exit("Linear did not accept the key in LINEAR_API_KEY.")
     try:
-        print("Reading your Linear API key. Your computer may ask you to allow it.")
+        print("Reading your Linear API key.")
         key = keyring.get_password("agent-backlog", "linear")
         if key and linear_accepts(key):
             return key
@@ -289,7 +297,8 @@ class Watcher:
     def __init__(self, project, tool, key, most):
         self.project, self.tool, self.key, self.most = project, tool, key, most
         self.handled, self.conflicts, self.failed = {}, {}, {}
-        self.working, self.waiting, self.next = [], [], []
+        self.working, self.waiting, self.review, self.next = [], [], [], []
+        self.changes, self.read, self.read_at = None, None, 0
         self.checked = self.trouble = None
 
     def label(self, ticket):
@@ -312,7 +321,13 @@ class Watcher:
     def find_and_start(self):
         owner, name, team, project, labels = self.project
         run("git", "fetch", "--prune", "origin")
-        me, tickets, prs = github(owner, name, None if team else labels)
+        issues = None if team else labels
+        changes = ask_github(owner, name, issues, GITHUB_PRS_CHANGED, GITHUB_ISSUES_CHANGED)
+        # Not every change shows, such as a blocking issue being closed.
+        if changes != self.changes or time.time() - self.read_at > READ_AGAIN:
+            self.read = github(owner, name, issues)
+            self.changes, self.read_at = changes, time.time()
+        me, tickets, prs = self.read
         if team:
             me, tickets = linear(self.key, team, project, labels)
         refs = run("git", "for-each-ref", "--format=%(refname:lstrip=3) %(committerdate:unix)", "refs/remotes/origin/agent/")
@@ -348,6 +363,12 @@ class Watcher:
             if label in open_tickets and (state == "waiting" or (label in asked and state != "working"))
         ]
         self.next = [self.label(ticket) for _, _, ticket, _ in found[free:]]
+        ready = {p["headRefName"]: p["url"] for p in prs if not p["isDraft"] and not p["isCrossRepository"]}
+        self.review = [
+            (sessions[label][0], ready[branch])
+            for label, branch in ((self.label(ticket), "agent/" + ticket["id"].lower()) for ticket in tickets)
+            if branch in ready and label in sessions and not sessions[label][2] and label not in asked and label not in self.next
+        ]
 
     def start(self, ticket, work, sessions):
         label = self.label(ticket)
@@ -363,17 +384,21 @@ class Watcher:
             self.handled[label] = work, time.time() + QUIET
             self.failed.pop(label, None)
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
-            self.handled[label] = work, time.time() + 10 * EVERY
+            self.handled[label] = work, time.time() + 10 * 60
             self.failed[label] = str(error)
 
     def screen(self):
         owner, name, team, project, _ = self.project
         source = project or (f"Linear team {team}" if team else "GitHub Issues")
         text = Text(f"{source}, {owner}/{name}      ")
-        text.append(f"checked {self.checked:%H:%M}\n" if self.checked else "checking\n", "dim")
+        text.append(f"checked {self.checked:%H:%M:%S}\n" if self.checked else "checking\n", "dim")
         if self.trouble:
-            text.append(f"\nTrying again in a minute. {self.trouble}\n", "red")
-        for heading, rows in ((f"WORKING {len(self.working)} of {self.most}", self.working), ("WAITING FOR YOU", self.waiting)):
+            text.append(f"\nTrying again. {self.trouble}\n", "red")
+        for heading, rows in (
+            (f"WORKING {len(self.working)} of {self.most} slots", self.working),
+            ("WAITING FOR YOU", self.waiting),
+            ("READY FOR REVIEW", self.review),
+        ):
             if rows or rows is self.working:
                 text.append(f"\n{heading}\n", "bold")
             for title, link in rows:
@@ -386,7 +411,7 @@ class Watcher:
                 text.append(f"  {label}  did not start: {error}\n")
         if self.next:
             text.append("\nNEXT", "bold").append(f"  {', '.join(self.next)}\n")
-        return text.append("\nCtrl-C to stop. Agents keep running.", "dim")
+        return text.append("\nCtrl-C to stop. Current agents will continue.", "dim")
 
 
 @app.command()
@@ -396,8 +421,8 @@ def main(
 ):
     """Start agents on this project's tickets, and wake them when someone replies.
 
-    Run it in the project's folder and leave it open. It checks once a minute, without
-    using a model.
+    Run it in the project's folder and leave it open. It checks every few
+    seconds, without using a model.
     """
     # Taken out of the environment, so that the agents never see it.
     key = os.environ.pop("LINEAR_API_KEY", "").strip()
@@ -410,6 +435,6 @@ def main(
                 live.update(watcher.screen(), refresh=True)
                 time.sleep(EVERY)
     except KeyboardInterrupt:
-        print("\nStopped. Current agent sessions will keep running.")
+        print("\nStopped. Current agents will continue.")
     except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
         sys.exit(str(error))
