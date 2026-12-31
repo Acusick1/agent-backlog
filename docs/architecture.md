@@ -27,7 +27,6 @@ Git enforces the first. The other two are instructions in `backlog`, which a tea
 flowchart LR
   subgraph computer["Each person's computer"]
     setup["setup"]
-    watch["agent-backlog watch (optional)"]
     backlog["backlog"]
     recorder["The team's recorder (optional)"]
     matt["mattpocock-skills"]
@@ -39,9 +38,6 @@ flowchart LR
   end
   setup -->|"writes docs/agents/"| github
   setup -->|has its setup run| matt
-  watch -->|"starts, wakes"| backlog
-  watch -.->|checks| github
-  watch -.->|checks| tracker
   backlog -->|builds with| matt
   backlog -->|"claims, pushes"| github
   backlog -->|"picks, asks"| tracker
@@ -53,15 +49,12 @@ flowchart LR
 
 `setup` and `backlog` are this plugin's two skills. They run in Claude Code, or in T3 Code with Claude, and `backlog` reads each project's `docs/agents/`. `mattpocock-skills` is a separate plugin that installs with this one.
 
-`agent-backlog watch` is a command a person can leave running. It looks for tickets and replies without using a model, and starts or wakes a session for each. The session still makes the claim, so it does not matter how many people run one.
-
 There is no server. Agents coordinate only through GitHub and the tracker.
 
 | Part | Owns |
 | --- | --- |
 | `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
-| `agent-backlog watch` | Noticing work, and starting or waking a session for it. Finding work and starting sessions are separate, so another place to run agents only needs the second |
 | `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, how to search past sessions |
 | A recording tool, if the team chooses one | Recording and storing the sessions people choose to share |
@@ -100,9 +93,6 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
 | `setup` suggests agentsview to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. agentsview adds nothing to each command, keeps killed sessions and can leave folders out, but does not mask secrets |
 | This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
-| A small script starts agents, not a scheduled prompt | A scheduled check costs money when there is nothing to do, and leaves replies waiting. The script repeats the skill's rules for what is available, so a change to one needs a change to the other |
-| It is a command installed with `uv`, not part of the plugin | A plugin cannot add a command to people's terminals, only files at a long path |
-| The command starts one ticket at a time | It limits cost and overlapping pull requests while people learn to trust it |
 | Each ticket has one progress comment, edited as work goes on | People follow the work where they already look. Questions are new comments, because edits notify nobody |
 | Only a person puts `ready-for-agent` back after removing it | Removing it is how people take control back |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |

@@ -75,4 +75,4 @@ Give the user the link, and tell them which of these the project still needs:
 - For automatic merging, **Allow auto-merge** is on in the repo's settings. Without required checks, GitHub merges straight away.
 - For past sessions, the result of that search, or what stopped it. Each person then follows the file's last section to search, and to share their own sessions if they agree to.
 
-Once it is merged, label a ticket `ready-for-agent` and ask an agent to check the backlog, or leave `agent-backlog watch` running as the plugin's README describes.
+Once it is merged, label a ticket `ready-for-agent` and ask an agent to check the backlog.
