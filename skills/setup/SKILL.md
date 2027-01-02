@@ -18,34 +18,16 @@ Post:
 >
 > This lets you hand tickets from your issue tracker to AI agents. You label a ticket, an agent claims it and does the work, and it ends as a pull request. Everyone on the project, and all their agents, work from the same tickets.
 >
-> 1. **Set up `mattpocock-skills`**, a plugin agents use to plan, build and review. I'll skip this if it's already done.
-> 2. **Check** what else this repo has.
-> 3. **Ask** a few questions, one at a time, skipping any the repo already answers.
-> 4. **Show you the plan** for your approval.
-> 5. **Open one pull request.** Apart from adding ticket labels, nothing changes until it's merged.
+> 1. **Check** what this repo already has.
+> 2. **Ask** a few questions, one at a time, skipping any the repo already answers.
+> 3. **Show you the plan** for your approval.
+> 4. **Open one pull request.** Apart from adding ticket labels, nothing changes until it's merged.
 
 The code must be on GitHub, and tracked files must have no uncommitted changes. If not, say what the person needs to do, and stop.
 
-Note the branch the person is on, and run `git fetch --prune origin`. When `origin/<default>` has `docs/agents/backlog.md`, setup has run before: read [again.md](./again.md) now, because it changes the steps below. Then switch to the branch `agent-backlog-setup`. Start it from `origin/<default>`, or, when it already exists here or on GitHub, merge `origin/<default>` into it and carry on.
+Note the branch the person is on, or the default branch if that is `agent-backlog-setup`, and run `git fetch --prune origin`. When `origin/<default>` has `docs/agents/backlog.md`, setup has run before: read [again.md](./again.md) now, because it changes the steps below. Then switch to the branch `agent-backlog-setup`. Start it from `origin/<default>`, or, when it already exists here or on GitHub, merge `origin/<default>` into it and carry on.
 
-## 2. Set up `mattpocock-skills`
-
-Go on to step 3 when `docs/agents/` has `issue-tracker.md`, `triage-labels.md` and `domain.md`. Otherwise post this, and end your turn:
-
-> **One step only you can run**
->
-> Type `/mattpocock-skills:setup-matt-pocock-skills`, and answer its questions like this:
->
-> - **Issue tracker**: choose GitHub if your tickets are in GitHub Issues. If they're in Linear, choose **Other** and answer "Linear, agent-backlog will fill this in".
-> - **Triage labels**: yes, keep the defaults. If the project already has labels for the same jobs, say no and give it those names.
-> - **Which file to create**, if it asks: `AGENTS.md`, because most agent tools read it.
-> - **When it shows you drafts**: approve them. I'll adjust them for the backlog, and show you my own plan before I do.
->
-> On GitHub Issues it creates any missing labels straight away. I'll carry on when it finishes.
-
-When their setup has written its files, go on to step 3 in the same turn.
-
-## 3. Check
+## 2. Check
 
 Read `docs/agents/`, `CLAUDE.md`, `AGENTS.md`, and whatever else says or automates how issues are tracked or claimed, or how branches and commits are named. Look up the default branch's rules, who can write to the repo, the tracker's labels, and, when you have Linear tools, this repo's project and tickets there.
 
@@ -54,12 +36,12 @@ Give each row a status: **Set**, **Partly set**, **Not set** or **Unclear**.
 | Row | Set when |
 | --- | --- |
 | Where tickets live | `issue-tracker.md` names the tracker, and for Linear its team. Unclear when this repo has open tickets in the other tracker too |
-| Ticket labels | The tracker, or the one you will suggest, has every label in `triage-labels.md` |
+| Ticket labels | The tracker, or the one you will suggest, has every label in `triage-labels.md`, or the five defaults when there is no such file |
 | Who merges | `backlog.md` says |
 | Past sessions agents can search | `past-sessions.md` exists |
-| Protection for `<main>` | It has every rule step 5 asks for |
+| Protection for `<main>` | It has every rule step 4 asks for |
 
-Post this, followed in the same message by the first question of step 4, or by the plan when there is none:
+Post this, followed in the same message by the first question of step 3, or by the plan when there is none:
 
 > **What I found**
 >
@@ -73,9 +55,9 @@ Post this, followed in the same message by the first question of step 4, or by t
 >
 > I'll only ask about rows that aren't fully set. If a row is wrong, or you want to change one, tell me.
 
-## 4. Ask
+## 3. Ask
 
-Ask in this order, for each row that is anything but **Set**. Step 5 covers labels and protection. Ask one question, end your turn, and wait. Skip what the person has already answered. Start your next message by confirming the answer:
+Ask in this order, for each row that is anything but **Set**. Step 4 covers labels and protection. Ask one question, end your turn, and wait. Skip what the person has already answered. Start your next message by confirming the answer:
 
 > **<Row>: <answer>.** <If you worked something out: what, and "Tell me if that's wrong.">
 
@@ -135,7 +117,9 @@ After any choice but none, ask:
 >
 > If it's set up, tell me who gives people access too. <One person works on the repo:> I suggest **you**. Please don't paste passwords or keys.
 
-## 5. Plan
+## 4. Plan
+
+The engineering skills need `issue-tracker.md`, `triage-labels.md` and `domain.md` in `docs/agents/`, and an `## Agent skills` section in `AGENTS.md` or `CLAUDE.md`. When any is missing, read `skills/engineering/setup-matt-pocock-skills/SKILL.md` in the folder that `claude plugin list --json` gives as the `installPath` of `mattpocock-skills`. Follow its "Explore" step now and its "Write" step in step 5, with the answers you have in place of its questions, and `AGENTS.md` when neither file exists. Put what it would write in your plan.
 
 Agents claim a ticket by pushing a commit called `Claim <id>` to the branch `agent/<id>`, the id in lowercase. Each thing this setup would contradict, duplicate or lose gets a row in the plan's table, and so does every deletion and closed ticket:
 
@@ -188,10 +172,11 @@ When GitHub is to merge, and the person turns the protection down or the project
 >
 > I suggest **<requiring the checks, or a person when there are none>**.
 
-## 6. Write
+## 5. Write
 
 Do what the person approved, and only that:
 
+- **Engineering skills**: write what was missing, as step 4 says.
 - **Choices**: write `docs/agents/backlog.md` from [backlog.md](./backlog.md), with the one **Merging** line that applies, the merge method the repo uses, and the other lines only when they are true.
 - **Linear**: replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in. Leave out the project line when there is no project, and the GitHub Issues line when nothing stays there. Correct the tracker's summary in the `## Agent skills` section.
 - **Labels**: put the team's own names in `docs/agents/triage-labels.md`, and create each label the tracker lacks.
@@ -202,7 +187,7 @@ Commit, push, and open the pull request, calling the Skill tool with `mattpocock
 
 For Linear, look that pull request up in Linear by its URL. When Linear has no record of it after a minute, its GitHub integration does not cover this repo.
 
-## 7. Finish
+## 6. Finish
 
 Switch back to the branch the person was on, and post:
 

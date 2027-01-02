@@ -38,7 +38,7 @@ flowchart LR
     sessions["Past sessions (optional)"]
   end
   setup -->|"writes docs/agents/"| github
-  setup -->|has its setup run| matt
+  setup -->|follows its setup| matt
   command -->|"starts, wakes"| backlog
   command -.->|checks| github
   command -.->|checks| tracker
@@ -59,10 +59,10 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 
 | Part | Owns |
 | --- | --- |
-| `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
+| `setup` | Writing what `mattpocock-skills` needs, Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `agent-backlog` command | Noticing work, and starting or waking a session for it. Finding work and starting sessions are separate, so another place to run agents only needs the second |
-| `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
+| `mattpocock-skills` | The templates for the tracker, label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, how to search past sessions |
 | A recording tool, if the team chooses one | Recording and storing the sessions people choose to share |
 | People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
@@ -112,7 +112,7 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Each ticket has one progress comment, edited as work goes on | People follow the work where they already look. Questions are new comments, because edits notify nobody |
 | Only a person puts `ready-for-agent` back after removing it | Removing it is how people take control back |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
-| `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
+| `setup` follows `mattpocock-skills`' setup itself, reading its steps and templates from the installed plugin | When `setup` asked the user to run theirs, the first real run stopped there. Reading the files means there is no copy to keep up with, but moving them in that plugin would break ours |
 
 ## Open questions
 
