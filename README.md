@@ -12,6 +12,8 @@ Install `gh`, and sign in to GitHub and the tracker. Then install this plugin, w
 claude plugin install agent-backlog --marketplace Acusick1/agent-backlog
 ```
 
+Later, `claude plugin update agent-backlog@agent-backlog` updates it. Restart Claude Code afterwards.
+
 To set preferences for yourself and not the team, add them to your personal `AGENTS.md` or `CLAUDE.md`. For example, to pick from options when an agent interviews you about a plan:
 
 ```markdown
