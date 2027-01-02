@@ -21,21 +21,26 @@ Post:
 > 1. **Check** what this repo already has.
 > 2. **Ask** a few questions, one at a time, skipping any the repo already answers.
 > 3. **Show you the plan** for your approval.
-> 4. **Open one pull request.** Apart from adding ticket labels, nothing changes until it's merged.
+> 4. **Open one pull request.** Apart from adding ticket labels, nothing changes until it's merged, unless the plan says so.
 
 The code must be on GitHub, and tracked files must have no uncommitted changes. If not, say what the person needs to do, and stop.
 
-Note the branch the person is on, or the default branch if that is `agent-backlog-setup`, and run `git fetch --prune origin`. When `origin/<default>` has `docs/agents/backlog.md`, setup has run before: read [again.md](./again.md) now, because it changes the steps below. Then switch to the branch `agent-backlog-setup`. Start it from `origin/<default>`, or, when it already exists here or on GitHub, merge `origin/<default>` into it and carry on.
+Note the branch the person is on, or the default branch if that is one of setup's own, and run `git fetch --prune origin`. Setup has run before when any of these is true:
+
+- `docs/agents/backlog.md` is on `origin/<default>`, or on a branch `agent-backlog-setup` here or on GitHub
+- `gh pr list --head agent-backlog-setup --state merged` finds a pull request
+
+Then read [again.md](./again.md) now, because it changes the steps below, starting with the branch. Otherwise switch to the branch `agent-backlog-setup`. Start it from `origin/<default>`, or, when it already exists here or on GitHub, merge `origin/<default>` into it and carry on.
 
 ## 2. Check
 
 Read `docs/agents/`, `CLAUDE.md`, `AGENTS.md`, and whatever else says or automates how issues are tracked or claimed, or how branches and commits are named. Look up the default branch's rules, who can write to the repo, the tracker's labels, and, when you have Linear tools, this repo's project and tickets there.
 
-Give each row a status: **Set**, **Partly set**, **Not set** or **Unclear**.
+Give each row a status: **Set**, **Partly set**, **Not set** or **Unclear**. Protection is **Not available** when GitHub answers the lookup with "Upgrade to GitHub Pro": this repo cannot have rules, so plan none.
 
 | Row | Set when |
 | --- | --- |
-| Where tickets live | `issue-tracker.md` names the tracker, and for Linear its team. Unclear when this repo has open tickets in the other tracker too |
+| Where tickets live | `issue-tracker.md` names GitHub Issues, or Linear and its team. Unclear when this repo has open tickets in the other tracker too, unless the file says they stay there |
 | Ticket labels | The tracker, or the one you will suggest, has every label in `triage-labels.md`, or the five defaults when there is no such file |
 | Who merges | `backlog.md` says |
 | Past sessions agents can search | `past-sessions.md` exists |
@@ -84,11 +89,11 @@ For Linear, take the team and project from what you found. Ask only when several
 > Either way, the agent has its work reviewed by other agents and fixes what they find first.
 >
 > - **A person** on the project reviews and merges each pull request.
-> - **GitHub** merges it once the required checks pass, without a person looking.
+> - **GitHub** merges it once the required checks pass, without a person looking. <`<main>` already requires an approval:> This repo requires an approval, so each one would still wait for a person, unless you ask me to remove that rule.
 >
 > I suggest **a person** to start.
 >
-> I'll protect `<main>` to match the choice, and show the exact rules in the plan.
+> <This repo can have rules:> I'll protect `<main>` to match the choice, and show the exact rules in the plan.
 
 **Past sessions**
 
@@ -126,19 +131,19 @@ Agents claim a ticket by pushing a commit called `Claim <id>` to the branch `age
 | Look for | Recommend |
 | --- | --- |
 | Other rules, hooks or automation for claiming, branches or commits | This way for tickets agents work, the project's own for the rest. Delete what only served the old tracker |
-| Rules about how people work, in a file you will replace | Keep them, unless they cannot apply in the new tracker |
+| Rules about how people work, in a file you will replace | Keep them, unless they cannot apply in the new tracker. In `issue-tracker.md`, they go under a `## ` heading |
 | Tickets open in both trackers | Close the old copy, with a link to the other |
-| Tickets and specs only in the old tracker | Leave them, and say so in `issue-tracker.md` |
+| Tickets and specs only in the old tracker | Leave them, and say so at the end of `issue-tracker.md`, under `## Old tickets`. The `agent-backlog` command takes the tracker from the text above the first `## ` |
 | Labels already used for the same job | Keep the team's names |
 | Other branches and pull requests from earlier attempts at this setup | Delete or close them |
 
 `<main>` needs these rules. Plan to add those it lacks:
 
 - changes need a pull request
-- checks must pass
+- checks must pass, when the project has any
 - when several people can write to the repo and a person merges, an approval from someone other than the last person to push
 
-Closing, deleting and protecting wait until the pull request has merged.
+Closing, deleting and protecting wait until the pull request has merged. The exception is when GitHub is to merge: then protect `<main>` before this pull request is ready to merge, because merging it turns automatic merging on.
 
 Post this, and end your turn. Write nothing until the person agrees:
 
@@ -147,6 +152,8 @@ Post this, and end your turn. Write nothing until the person agrees:
 > **In the pull request:** <each file added, changed or deleted, and what for>
 >
 > **Labels to create now:** <names, or "none, they all exist">
+>
+> **Before the merge:** <GitHub is to merge: the line about protecting `<main>`, moved here>
 >
 > **After the merge:**
 >
@@ -163,14 +170,14 @@ Post this, and end your turn. Write nothing until the person agrees:
 >
 > Reply **go** to approve it all, or name what to change, such as "go, but skip A" to leave what I found in A as it is today, or "go, but don't protect `<main>`".
 
-When GitHub is to merge, and the person turns the protection down or the project has no checks, ask before you write anything:
+When GitHub is to merge, and the project has no checks or cannot have rules, ask this before you post the plan. When the person turns the protection down in their reply to the plan, ask it then, post the lines of the plan that change, and wait for **go** again:
 
 > **GitHub needs required checks to merge by itself.** Without them, it would merge as soon as an agent says the work is ready.
 >
-> - **Require only the checks**, and nothing else<, when the project has checks>
+> - **Require only the checks**, and nothing else<, when the project has checks and can have rules>
 > - **Have a person merge** instead
 >
-> I suggest **<requiring the checks, or a person when there are none>**.
+> I suggest **<requiring the checks, or a person when that is not possible>**.
 
 ## 5. Write
 
@@ -178,12 +185,15 @@ Do what the person approved, and only that:
 
 - **Engineering skills**: write what was missing, as step 4 says.
 - **Choices**: write `docs/agents/backlog.md` from [backlog.md](./backlog.md), with the one **Merging** line that applies, the merge method the repo uses, and the other lines only when they are true.
-- **Linear**: replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in. Leave out the project line when there is no project, and the GitHub Issues line when nothing stays there. Correct the tracker's summary in the `## Agent skills` section.
+- **Linear**: replace `docs/agents/issue-tracker.md` with [issue-tracker-linear.md](./issue-tracker-linear.md), its `<PLACEHOLDERS>` filled in. Leave out the project line when there is no project, and **Old tickets** when nothing stays in GitHub Issues. Correct the tracker's summary in the `## Agent skills` section.
+- **GitHub Issues**, when `issue-tracker.md` names another tracker: replace it with `issue-tracker-github.md` from the same folder as the `SKILL.md` in step 4, and correct the tracker's summary.
 - **Labels**: put the team's own names in `docs/agents/triage-labels.md`, and create each label the tracker lacks.
-- **Past sessions**, when the tool is running: follow [connect-past-sessions.md](./connect-past-sessions.md).
+- **Past sessions**, when the tool is running: follow [connect-past-sessions.md](./connect-past-sessions.md). When it is not, or there is none, delete any `docs/agents/past-sessions.md` and the `### Past sessions` section that points to it.
 - **Conflicts**: do each row as agreed. Where the project's own rule stays, write beside it when it applies.
 
 Commit, push, and open the pull request, calling the Skill tool with `mattpocock-skills:pr` for its body. List in it what the plan leaves for after the merge, so that a later session can finish it. Run `gh pr checks <number> --watch`, and fix failures until every check passes.
+
+When GitHub is to merge, protect `<main>` now, as step 6 describes. If GitHub refuses, change **Merging** to a person in this pull request, and say so under **Done**.
 
 For Linear, look that pull request up in Linear by its URL. When Linear has no record of it after a minute, its GitHub integration does not cover this repo.
 
@@ -207,8 +217,8 @@ Switch back to the branch the person was on, and post:
 >
 > **Then try it:** <No ticket is ready:> label a small ticket `<ready-for-agent>` and tell your agent to work it, by its number. <Some are:> tell your agent "work <id of the smallest ready ticket>". <All of them, by id> are already labelled, so agents can pick them up as soon as this is merged.
 
-When the person says it has merged, check that it has, then do what the plan left for after the merge. Add protection as a new ruleset with `gh api`, leaving existing ones alone: only the rules that were missing, with the checks that ran on the pull request, and no required approvals unless approval was missing. Then post:
+When the person says it has merged, check that it has, then do what the plan left for after the merge. Add protection as a new ruleset with `gh api`, changing existing ones only where the plan says so: only the rules that were missing, with the checks that ran on the pull request, and no required approvals unless approval was missing. Read the ruleset back, and turn off any approval setting GitHub added that the plan does not have. Then post:
 
 > **All done.** <One line for each thing closed, deleted or protected, with every rule `<main>` now has.>
 
-When GitHub's plan does not allow the protection, say so, and who can still push straight to `<main>`. If GitHub was to merge, recommend that a person does instead, and offer to change `backlog.md`.
+When GitHub refuses the protection, say so, and who can still push straight to `<main>`.

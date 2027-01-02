@@ -100,7 +100,7 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
 | `setup` suggests Langfuse to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. Langfuse is the only one of the three a team can use without running anything. It does not mask secrets, and loses the last turn of a killed session |
 | `setup` follows a script: fixed messages, one question at a time, and a plan to approve before it writes | When the skill only listed topics, the questions changed from run to run and made little sense to a new user. Published setup skills mostly work this way too |
-| `setup` offers automatic merging only with required checks | Without them, GitHub merges as soon as an agent says the work is ready |
+| `setup` offers automatic merging only with required checks, and adds them before its own pull request can merge | Without them, GitHub merges as soon as an agent says the work is ready. Merging setup's pull request turns automatic merging on |
 | `docs/agents/backlog.md` records each choice, including "no" | Otherwise running `setup` again asks the same questions |
 | This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
 | A command starts agents, not a scheduled prompt | A scheduled check costs money when there is nothing to do, and leaves replies waiting |
