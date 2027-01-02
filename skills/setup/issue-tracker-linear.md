@@ -4,6 +4,8 @@ Issues and specs live in Linear, team `<KEY>`. Use the Linear tools you have for
 
 This repo's issues are the ones in the project `<PROJECT>`. Search only there, and create issues in it.
 
+Still in GitHub Issues, and read there: `<OLD TICKETS>`.
+
 ## Conventions
 
 - **Id**: `<KEY>-12`. `Closes <KEY>-12` in a pull request body links it to the issue and closes the issue on merge.

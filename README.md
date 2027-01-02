@@ -20,7 +20,7 @@ When grilling, ask through the question tool.
 
 ## Each project, once
 
-Run `/agent-backlog:setup` in the project. It asks you to run the `mattpocock-skills` setup too, then opens one pull request for both. It works with Linear and GitHub Issues, for code on GitHub.
+Run `/agent-backlog:setup` in the project. It has you run the `mattpocock-skills` setup first, asks a few questions, shows a plan to approve, then opens one pull request. Run it again at any time to change a choice or finish a part you left. It works with Linear and GitHub Issues, for code on GitHub.
 
 ## Every day
 
