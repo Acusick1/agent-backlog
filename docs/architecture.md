@@ -6,7 +6,7 @@
 
 ## Use cases
 
-1. **Set up:** a project is ready after one short set of questions.
+1. **Set up:** someone who has never seen this gets a project ready by answering a few plain questions, and running `setup` again asks only about what is missing.
 2. **Share a backlog:** people work from one backlog, each with their own computer and agent tool.
 3. **See what is happening:** anyone can ask what is going on and what needs them.
 4. **Ask a person:** an agent asks on the ticket, anyone answers, and work resumes.
@@ -38,7 +38,7 @@ flowchart LR
     sessions["Past sessions (optional)"]
   end
   setup -->|"writes docs/agents/"| github
-  setup -->|has its setup run| matt
+  setup -->|follows its setup| matt
   command -->|"starts, wakes"| backlog
   command -.->|checks| github
   command -.->|checks| tracker
@@ -59,10 +59,10 @@ There is no server. Agents coordinate only through GitHub and the tracker.
 
 | Part | Owns |
 | --- | --- |
-| `setup` | Getting `mattpocock-skills`' own setup run, then adding Linear, the project's choices and the pull request |
+| `setup` | Writing what `mattpocock-skills` needs, Linear, the project's choices and the pull request |
 | `backlog` | Choosing, claiming, handing over and reporting on tickets |
 | `agent-backlog` command | Noticing work, and starting or waking a session for it. Finding work and starting sessions are separate, so another place to run agents only needs the second |
-| `mattpocock-skills` | Setting up label names and domain docs, planning, building, reviewing and writing pull requests |
+| `mattpocock-skills` | The templates for the tracker, label names and domain docs, planning, building, reviewing and writing pull requests |
 | `docs/agents/` in each project | What differs between projects: tracker, label names, domain docs, automatic merging, how to search past sessions |
 | A recording tool, if the team chooses one | Recording and storing the sessions people choose to share |
 | People | Answering, reviewing, and merging unless the project has opted in to automatic merging |
@@ -98,7 +98,10 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | `setup` recommends searching past sessions, and explains what recording shares | In a small trial, agents planning around an idea that had been dropped and never written up found 6 of 6 key facts with recordings, and 2 of 6 without. Where a ticket or pull request already explained things, recordings made little difference |
 | What an agent relies on from a session goes into the ticket, spec or pull request | Those stay the record, so nobody needs the recording to follow a decision |
 | Each team chooses its recording tool, as it does its tracker | Only `docs/agents/past-sessions.md` names it. A tool gets a ready-made part once we have tried it, and it holds the whole team's sessions and lets agents search prompts and replies |
-| `setup` suggests agentsview to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. agentsview adds nothing to each command, keeps killed sessions and can leave folders out, but does not mask secrets |
+| `setup` suggests Langfuse to a team with nothing | In a trial, agents found every key fact with agentsview, Phoenix and Langfuse alike. Langfuse is the only one of the three a team can use without running anything. It does not mask secrets, and loses the last turn of a killed session |
+| `setup` follows a script: fixed messages, one question at a time, and a plan to approve before it writes | When the skill only listed topics, the questions changed from run to run and made little sense to a new user. Published setup skills mostly work this way too |
+| `setup` offers automatic merging only with required checks, and adds them before its own pull request can merge | Without them, GitHub merges as soon as an agent says the work is ready. Merging setup's pull request turns automatic merging on |
+| `docs/agents/backlog.md` records each choice, including "no" | Otherwise running `setup` again asks the same questions |
 | This plugin records nothing itself | Each tool has its own recorder, for more agent tools than we could support |
 | A command starts agents, not a scheduled prompt | A scheduled check costs money when there is nothing to do, and leaves replies waiting |
 | The command lives in this repo, with its own install | It repeats the `backlog` skill's rules for what is available, so one pull request can change and test both. A plugin cannot add a command to people's terminals |
@@ -109,7 +112,7 @@ A claim is an empty commit pushed to `agent/<id>`. Git accepts only one of two c
 | Each ticket has one progress comment, edited as work goes on | People follow the work where they already look. Questions are new comments, because edits notify nobody |
 | Only a person puts `ready-for-agent` back after removing it | Removing it is how people take control back |
 | Agents run on people's own computers | No server to run, and people keep their own agent tool |
-| `setup` asks the user to run `mattpocock-skills`' setup, then carries on | Only a person can start theirs. Repeating its steps in ours would mean keeping up with every change to it |
+| `setup` follows `mattpocock-skills`' setup itself, reading its steps and templates from the installed plugin | When `setup` asked the user to run theirs, the first real run stopped there. Reading the files means there is no copy to keep up with, but moving them in that plugin would break ours |
 
 ## Open questions
 

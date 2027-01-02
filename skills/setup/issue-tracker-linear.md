@@ -25,3 +25,7 @@ The map is an issue labelled `wayfinder:map`. Its tickets are sub-issues labelle
 - **Frontier**: the map's open sub-issues with no assignee and no open blocker, in order.
 - **Claim**: assign the issue to yourself.
 - **Resolve**: comment the answer, close the issue, then add a link under the map's `## Decisions so far`.
+
+## Old tickets
+
+Still in GitHub Issues, and read there: `<OLD TICKETS>`.
